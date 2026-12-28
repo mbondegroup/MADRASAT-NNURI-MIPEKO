@@ -313,6 +313,44 @@
       color: #92400e;
     }
 
+    /* EDIT STUDENT MODAL */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 900;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--white);
+      width: 100%;
+      max-width: 620px;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+      border-top: 5px solid var(--primary);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
     #toast {
       position: fixed;
       bottom: 20px;
@@ -337,7 +375,7 @@
 
     @media print {
       body { background: #fff; }
-      #loginPage, .sidebar, .topbar, .no-print, #toast { display: none !important; }
+      #loginPage, .sidebar, .topbar, .no-print, #toast, .modal-backdrop { display: none !important; }
       .main-content { margin-left: 0 !important; }
       .page-container { padding: 0 !important; }
       .card { box-shadow: none !important; border: 1px solid #ccc; }
@@ -520,12 +558,25 @@
                   <select id="sClass"></select>
                 </div>
                 <div>
+                  <label>Tarehe ya Kusajiliwa</label>
+                  <input type="date" id="sRegDate" required />
+                </div>
+                <div>
                   <label>Jina la Mzazi / Mlezi</label>
                   <input type="text" id="pName" required />
                 </div>
                 <div>
                   <label>Namba ya Simu ya Mzazi (SMS)</label>
                   <input type="text" id="pPhone" placeholder="07XXXXXXXX" required />
+                </div>
+                <div>
+                  <label>Kiasi cha Ada ya Mzazi (TZS)</label>
+                  <input type="number" id="sFeeRate" min="0" placeholder="mfano: 4000 au 5000" oninput="onStudentParentFeeInput()" />
+                  <small id="sFeeHint" style="display:block; margin-top:4px; color:var(--muted);"></small>
+                </div>
+                <div>
+                  <label>Maelezo / Taarifa za Ziada (Hiari)</label>
+                  <input type="text" id="sNotes" placeholder="mfano: Mlezi / Hali maalum" />
                 </div>
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:10px;">
@@ -542,8 +593,13 @@
                   <tr>
                     <th>Mwanafunzi</th>
                     <th>Darasa</th>
+                    <th>Tarehe ya Kusajiliwa</th>
                     <th>Mzazi / Mlezi</th>
                     <th>Simu ya Mzazi</th>
+                    <th>Ada ya Mzazi</th>
+                    <th>Ada Aliyolipa</th>
+                    <th>Deni la Mzazi</th>
+                    <th>Maelezo</th>
                     <th>Kitendo</th>
                   </tr>
                 </thead>
@@ -563,9 +619,12 @@
                 <thead>
                   <tr>
                     <th>Jina la Mwanafunzi</th>
+                    <th>Tarehe ya Kusajiliwa</th>
                     <th>Mzazi / Mlezi</th>
                     <th>Simu ya Mzazi</th>
-                    <th>Jumla ya Ada Aliyolipa</th>
+                    <th>Ada ya Mzazi</th>
+                    <th>Ada Aliyolipa</th>
+                    <th>Deni la Mzazi</th>
                   </tr>
                 </thead>
                 <tbody id="classStudentsTable"></tbody>
@@ -676,16 +735,29 @@
         <!-- 6. ADA NA SMS YA RISITI / UKUMBUSHO -->
         <section id="sec-fees" class="section">
           <div class="card">
-            <h3>Rekodi Ada ya Mwanafunzi</h3>
+            <h3>Ada Inayotakiwa (Fallback Kama Mzazi Hajawekewa Kiasi)</h3>
+            <div class="form-grid" style="align-items:end; max-width:560px;">
+              <div>
+                <label for="feeTargetInput">Kiasi cha Ada ya Chaguo-Msingi (TZS)</label>
+                <input type="number" id="feeTargetInput" min="0" placeholder="mfano: 4000" />
+              </div>
+              <div>
+                <button type="button" class="btn btn-gold" onclick="saveFeeTarget()">Hifadhi Ada ya Chaguo-Msingi</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Rekodi Ada ya Mwanafunzi (Kwa Mzazi / Watoto Waliochaguliwa)</h3>
             <form id="feeForm">
               <div class="form-grid">
                 <div>
                   <label>Chagua Mwanafunzi</label>
-                  <select id="feeStudent" required></select>
+                  <select id="feeStudent" required onchange="onFeeStudentChange()"></select>
                 </div>
                 <div>
                   <label>Kiasi (TZS)</label>
-                  <input type="number" id="feeAmount" placeholder="mfano: 15000" required />
+                  <input type="number" id="feeAmount" placeholder="mfano: 4000 au 5000" required />
                 </div>
                 <div>
                   <label>Mwezi / Maelezo</label>
@@ -696,12 +768,17 @@
                   <input type="date" id="feeDate" required />
                 </div>
               </div>
+              <div class="form-group">
+                <label>Wanafunzi Wengine wa Mzazi Huyu (Chagua Kama Malipo Ni ya Pamoja)</label>
+                <div class="checkbox-grid" id="feeSiblingChecklist"></div>
+                <small id="feeSiblingSummary" style="display:block; margin-top:6px; color:var(--muted);"></small>
+              </div>
               <button type="submit" class="btn btn-primary">Hifadhi Ada</button>
             </form>
           </div>
 
           <div class="card">
-            <h3>Ukumbusho wa Ada kwa Kila Mwanafunzi (SMS kwa Mzazi)</h3>
+            <h3>Ukumbusho wa Ada &amp; Deni kwa Mzazi (SMS ya Watoto Husika)</h3>
             <div class="form-grid" style="max-width:420px; margin-bottom:12px;">
               <div>
                 <label>Mwezi wa Ukumbusho (Hiari)</label>
@@ -714,9 +791,11 @@
                   <tr>
                     <th>Mwanafunzi</th>
                     <th>Darasa</th>
-                    <th>Mzazi</th>
-                    <th>Jumla Aliyolipa</th>
-                    <th>SMS Ukumbusho</th>
+                    <th>Mzazi &amp; Watoto</th>
+                    <th>Ada ya Mzazi</th>
+                    <th>Aliyolipa</th>
+                    <th>Deni la Mzazi</th>
+                    <th>SMS ya Deni</th>
                   </tr>
                 </thead>
                 <tbody id="feeRemindersTable"></tbody>
@@ -926,6 +1005,53 @@
     </div>
   </div>
 
+  <!-- EDIT STUDENT MODAL -->
+  <div id="editStudentModal" class="modal-backdrop" onclick="if(event.target===this) closeEditStudentModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="color:var(--primary-dark); margin:0;">Hariri / Ongeza Taarifa za Mwanafunzi</h3>
+        <button type="button" class="modal-close" onclick="closeEditStudentModal()">×</button>
+      </div>
+      <form id="editStudentForm">
+        <input type="hidden" id="editStudentId" />
+        <div class="form-grid">
+          <div>
+            <label for="editStudentName">Jina la Mwanafunzi</label>
+            <input type="text" id="editStudentName" required />
+          </div>
+          <div>
+            <label for="editStudentClass">Darasa</label>
+            <select id="editStudentClass"></select>
+          </div>
+          <div>
+            <label for="editStudentRegDate">Tarehe ya Kusajiliwa</label>
+            <input type="date" id="editStudentRegDate" />
+          </div>
+          <div>
+            <label for="editParentName">Jina la Mzazi / Mlezi</label>
+            <input type="text" id="editParentName" required />
+          </div>
+          <div>
+            <label for="editParentPhone">Namba ya Simu ya Mzazi</label>
+            <input type="text" id="editParentPhone" required />
+          </div>
+          <div>
+            <label for="editParentFeeRate">Kiasi cha Ada ya Mzazi (TZS)</label>
+            <input type="number" id="editParentFeeRate" min="0" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editStudentNotes">Maelezo / Taarifa Nyingine</label>
+          <textarea id="editStudentNotes" rows="3" placeholder="mfano: Mlezi, hali ya afya, makubaliano ya ada..."></textarea>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+          <button type="button" class="btn btn-danger" onclick="closeEditStudentModal()">Ghairi</button>
+          <button type="submit" class="btn btn-primary">Hifadhi Mabadiliko</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script>
@@ -962,6 +1088,9 @@
       "09": "Septemba", "10": "Oktoba", "11": "Novemba", "12": "Desemba"
     };
 
+    const SINGLE_CHILD_FEE = 4000;
+    const MULTI_CHILD_FEE = 5000;
+
     const today = new Date().toISOString().split('T')[0];
     const currentMonth = today.slice(0, 7);
 
@@ -979,6 +1108,7 @@
     const defaultData = {
       users: [HEADMASTER_ACCOUNT],
       students: [],
+      feeTarget: SINGLE_CHILD_FEE,
       classSubjects: {
         "TAMHIDI": ["Qur'an", "Lugha ya Kiarabu", "Adabu"],
         "DARASA LA KWANZA": ["Qur'an", "Tauhid", "Lugha ya Kiarabu", "Fiqh"],
@@ -1010,9 +1140,11 @@
     let currentUser = null;
     let selectedClassTab = CLASSES[0];
     let cloudSaveTimer = null;
+    let manualFeeRateEdited = false;
 
     function normalizeDB(raw) {
       const merged = { ...defaultData, ...(raw || {}) };
+      merged.feeTarget = Number(merged.feeTarget ?? SINGLE_CHILD_FEE);
       if (!merged.classSubjects) merged.classSubjects = JSON.parse(JSON.stringify(defaultData.classSubjects));
       if (!Array.isArray(merged.users) || !merged.users.length) merged.users = [HEADMASTER_ACCOUNT];
 
@@ -1036,6 +1168,70 @@
         supervisedClasses: u.supervisedClasses || (u.className && u.className !== 'YOTE' ? [u.className] : [...CLASSES])
       }));
       return merged;
+    }
+
+    function normalizeParentKey(student) {
+      const phone = (student.parentPhone || '').replace(/\D+/g, '');
+      const name = (student.parentName || '').trim().toLowerCase();
+      return phone || name || `student-${student.id}`;
+    }
+
+    function getParentGroup(student) {
+      const key = normalizeParentKey(student);
+      return db.students.filter(s => normalizeParentKey(s) === key);
+    }
+
+    function getParentFeeRate(student) {
+      const group = getParentGroup(student);
+      const explicitRates = group
+        .map(s => Number(s.parentFeeRate))
+        .filter(n => Number.isFinite(n) && n > 0);
+      if (explicitRates.length) return Math.max(...explicitRates);
+      return group.length > 1 ? MULTI_CHILD_FEE : Number(db.feeTarget || SINGLE_CHILD_FEE);
+    }
+
+    function getStudentFeeStats(studentId) {
+      const student = getStudent(studentId);
+      const group = getParentGroup(student);
+      const groupIds = new Set(group.map(s => Number(s.id)));
+      const parentPaid = db.fees
+        .filter(f => {
+          if (Array.isArray(f.studentIds) && f.studentIds.length) {
+            return f.studentIds.some(id => groupIds.has(Number(id)));
+          }
+          return groupIds.has(Number(f.studentId));
+        })
+        .reduce((sum, f) => sum + Number(f.amount || 0), 0);
+      const studentPaid = db.fees
+        .filter(f => {
+          if (Array.isArray(f.studentIds) && f.studentIds.length) {
+            return f.studentIds.some(id => Number(id) === Number(studentId));
+          }
+          return Number(f.studentId) === Number(studentId);
+        })
+        .reduce((sum, f) => sum + Number(f.amount || 0), 0);
+      const parentTarget = getParentFeeRate(student);
+      const parentOwed = Math.max(0, parentTarget - parentPaid);
+      return {
+        studentPaid,
+        parentPaid,
+        parentTarget,
+        parentOwed,
+        childrenCount: group.length,
+        childrenNames: group.map(s => s.name)
+      };
+    }
+
+    function getStudentRegDate(student) {
+      return student.regDate || student.date || '-';
+    }
+
+    function saveFeeTarget() {
+      const val = Number(document.getElementById('feeTargetInput')?.value || 0);
+      db.feeTarget = Math.max(0, val);
+      saveDB();
+      renderAll();
+      showToast("Ada ya chaguo-msingi imehifadhiwa.");
     }
 
     function getAllContributionTypes() {
@@ -1128,7 +1324,7 @@
     }
 
     function formatMoney(n) { return Number(n || 0).toLocaleString('en-US') + " TZS"; }
-    function getStudent(id) { return db.students.find(s => Number(s.id) === Number(id)) || { name: "Aliyefutwa", className: "-", parentName: "-", parentPhone: "" }; }
+    function getStudent(id) { return db.students.find(s => Number(s.id) === Number(id)) || { name: "Aliyefutwa", className: "-", parentName: "-", parentPhone: "", regDate: "-", notes: "" }; }
     function getGrade(avg) { return avg >= 80 ? "A" : avg >= 60 ? "B" : avg >= 40 ? "C" : avg >= 20 ? "D" : "E"; }
 
     function openSMSLink(phone, message) {
@@ -1174,10 +1370,13 @@
       document.getElementById('currentUserInfo').innerHTML = `<strong>${currentUser.name}</strong><br>${currentUser.email}`;
       document.getElementById('roleBadge').textContent = currentUser.role === 'mkuu' ? 'Mwalimu Mkuu' : 'Mwalimu';
 
+      document.getElementById('sRegDate').value = today;
       document.getElementById('feeDate').value = today;
       document.getElementById('cDate').value = today;
       document.getElementById('contribMonthFilter').value = currentMonth;
       document.getElementById('attDate').value = today;
+      document.getElementById('feeTargetInput').value = db.feeTarget ?? SINGLE_CHILD_FEE;
+      syncRegistrationFeeSuggestion();
 
       buildMenu();
       populateSelects();
@@ -1238,6 +1437,7 @@
       const classOptions = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
       document.getElementById('sClass').innerHTML = classOptions;
       document.getElementById('resClass').innerHTML = classOptions;
+      document.getElementById('editStudentClass').innerHTML = classOptions;
       renderCheckboxGrid('tClassesGrid', [CLASSES[0]], 'tcls');
 
       const smsTargetSel = document.getElementById('smsTargetClass');
@@ -1272,9 +1472,15 @@
         (currentUser && currentUser.role === 'mkuu' ? `<option value="YOTE">Madarasa Yote</option>` : '') +
         attOpts.map(c => `<option value="${c}">${c}</option>`).join('');
 
+      const feeSel = document.getElementById('feeStudent');
+      const prevFeeStudent = feeSel.value;
       const studentOptions = db.students.map(s => `<option value="${s.id}">${s.name} (${s.className})</option>`).join('');
-      document.getElementById('feeStudent').innerHTML = studentOptions;
+      feeSel.innerHTML = studentOptions;
+      if (prevFeeStudent && db.students.some(s => String(s.id) === String(prevFeeStudent))) {
+        feeSel.value = prevFeeStudent;
+      }
       document.getElementById('rStudent').innerHTML = studentOptions;
+      onFeeStudentChange();
       onResultClassChange();
     }
 
@@ -1346,8 +1552,38 @@
     }
 
     // STUDENTS
+    function onStudentParentFeeInput() {
+      manualFeeRateEdited = true;
+      const val = Number(document.getElementById('sFeeRate')?.value || 0);
+      const hint = document.getElementById('sFeeHint');
+      if (hint) {
+        hint.textContent = val > 0 ? `Ada ya mzazi huyu: ${formatMoney(val)}` : `Pendekezo: 4,000 TZS (1) / 5,000 TZS (2+)`;
+      }
+    }
+
+    function syncRegistrationFeeSuggestion() {
+      const phone = (document.getElementById('pPhone')?.value || '').replace(/\D+/g, '');
+      const name = (document.getElementById('pName')?.value || '').trim().toLowerCase();
+      const existingCount = (phone || name)
+        ? db.students.filter(s => normalizeParentKey(s) === (phone || name)).length
+        : 0;
+      const suggested = existingCount >= 1 ? MULTI_CHILD_FEE : SINGLE_CHILD_FEE;
+      const inp = document.getElementById('sFeeRate');
+      const hint = document.getElementById('sFeeHint');
+      if (inp && !manualFeeRateEdited) inp.value = suggested;
+      if (hint) {
+        hint.textContent = existingCount >= 1
+          ? `Mzazi huyu tayari ana mtoto/watoto ${existingCount} — pendekezo ni ${formatMoney(MULTI_CHILD_FEE)}.`
+          : `Mtoto 1: ${formatMoney(SINGLE_CHILD_FEE)} | Watoto 2+: ${formatMoney(MULTI_CHILD_FEE)}.`;
+      }
+    }
+
+    document.getElementById('pPhone').addEventListener('input', syncRegistrationFeeSuggestion);
+    document.getElementById('pName').addEventListener('input', syncRegistrationFeeSuggestion);
+
     function sendWelcomeSMS(student) {
-      const msg = `Assalam Alaikum ${student.parentName}, tunakukaribisha MADRASAT NNURI (Mipeko A, Mkuranga). Mwanao ${student.name} amesajiliwa rasmi katika ${student.className}.`;
+      const rate = getParentFeeRate(student);
+      const msg = `Assalam Alaikum ${student.parentName}, tunakukaribisha MADRASAT NNURI (Mipeko A, Mkuranga). Mwanao ${student.name} amesajiliwa rasmi katika ${student.className} tarehe ${getStudentRegDate(student)}. Ada ya mzazi: ${formatMoney(rate)}.`;
       logSMS("Usajili Mpya", `${student.parentName} (${student.parentPhone})`, msg);
       openSMSLink(student.parentPhone, msg);
     }
@@ -1355,13 +1591,31 @@
     function saveStudentFromForm(sendSmsAfter) {
       const name = document.getElementById('sName').value.trim();
       const className = document.getElementById('sClass').value;
+      const regDate = document.getElementById('sRegDate').value || today;
       const parentName = document.getElementById('pName').value.trim();
       const parentPhone = document.getElementById('pPhone').value.trim();
+      const notes = (document.getElementById('sNotes')?.value || '').trim();
       if (!name || !parentName || !parentPhone) return showToast("Jaza taarifa zote za mwanafunzi na mzazi.");
-      const student = { id: Date.now(), name, className, parentName, parentPhone };
+
+      const tempStudent = { id: Date.now(), name, className, regDate, parentName, parentPhone, notes };
+      const existingGroup = db.students.filter(s => normalizeParentKey(s) === normalizeParentKey(tempStudent));
+      const defaultRate = existingGroup.length >= 1 ? MULTI_CHILD_FEE : SINGLE_CHILD_FEE;
+      const rawRate = Number(document.getElementById('sFeeRate')?.value || 0);
+      const parentFeeRate = rawRate > 0 ? rawRate : defaultRate;
+
+      existingGroup.forEach(s => {
+        if (!Number(s.parentFeeRate) || Number(s.parentFeeRate) < parentFeeRate) {
+          s.parentFeeRate = parentFeeRate;
+        }
+      });
+
+      const student = { ...tempStudent, parentFeeRate };
       db.students.push(student);
       saveDB();
       document.getElementById('studentForm').reset();
+      document.getElementById('sRegDate').value = today;
+      manualFeeRateEdited = false;
+      syncRegistrationFeeSuggestion();
       populateSelects();
       renderAll();
       showToast("Mwanafunzi amesajiliwa.");
@@ -1372,19 +1626,80 @@
     function registerAndSendSMS() { saveStudentFromForm(true); }
     function deleteStudent(id) { db.students = db.students.filter(s => s.id !== id); saveDB(); populateSelects(); renderAll(); }
 
+    function openEditStudentModal(id) {
+      const s = db.students.find(item => Number(item.id) === Number(id));
+      if (!s) return showToast("Mwanafunzi hakupatikana.");
+      document.getElementById('editStudentId').value = s.id;
+      document.getElementById('editStudentName').value = s.name || '';
+      document.getElementById('editStudentClass').value = CLASSES.includes(s.className) ? s.className : CLASSES[0];
+      document.getElementById('editStudentRegDate').value = s.regDate || s.date || '';
+      document.getElementById('editParentName').value = s.parentName || '';
+      document.getElementById('editParentPhone').value = s.parentPhone || '';
+      document.getElementById('editParentFeeRate').value = getParentFeeRate(s);
+      document.getElementById('editStudentNotes').value = s.notes || '';
+      document.getElementById('editStudentModal').classList.add('open');
+    }
+
+    function closeEditStudentModal() {
+      document.getElementById('editStudentModal').classList.remove('open');
+    }
+
+    document.getElementById('editStudentForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('editStudentId').value);
+      const student = db.students.find(item => Number(item.id) === id);
+      if (!student) return;
+
+      const oldKey = normalizeParentKey(student);
+      student.name = document.getElementById('editStudentName').value.trim();
+      student.className = document.getElementById('editStudentClass').value;
+      student.regDate = document.getElementById('editStudentRegDate').value || student.regDate || '';
+      student.parentName = document.getElementById('editParentName').value.trim();
+      student.parentPhone = document.getElementById('editParentPhone').value.trim();
+      const newRate = Math.max(0, Number(document.getElementById('editParentFeeRate').value || 0));
+      student.parentFeeRate = newRate;
+      student.notes = document.getElementById('editStudentNotes').value.trim();
+
+      const newKey = normalizeParentKey(student);
+      db.students.forEach(other => {
+        if (normalizeParentKey(other) === oldKey || normalizeParentKey(other) === newKey) {
+          if (normalizeParentKey(other) === newKey) {
+            other.parentName = student.parentName;
+            other.parentPhone = student.parentPhone;
+            other.parentFeeRate = newRate;
+          }
+        }
+      });
+
+      saveDB();
+      closeEditStudentModal();
+      populateSelects();
+      renderAll();
+      showToast("Taarifa za mwanafunzi zimehaririwa na kuhifadhiwa.");
+    });
+
     function renderStudents() {
-      document.getElementById('studentsTable').innerHTML = db.students.map(s => `
-        <tr>
-          <td>${s.name}</td>
-          <td><span class="badge badge-green">${s.className}</span></td>
-          <td>${s.parentName}</td>
-          <td>${s.parentPhone}</td>
-          <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-info btn-sm" onclick='sendWelcomeSMS(${JSON.stringify(s)})'>SMS Mzazi</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteStudent(${s.id})">Futa</button>
-          </td>
-        </tr>
-      `).join('') || `<tr><td colspan="5" style="color:var(--muted);">Hakuna wanafunzi bado.</td></tr>`;
+      document.getElementById('studentsTable').innerHTML = db.students.map(s => {
+        const stats = getStudentFeeStats(s.id);
+        return `
+          <tr>
+            <td>${s.name}</td>
+            <td><span class="badge badge-green">${s.className}</span></td>
+            <td>${getStudentRegDate(s)}</td>
+            <td>${s.parentName} (${stats.childrenCount})</td>
+            <td>${s.parentPhone}</td>
+            <td>${formatMoney(stats.parentTarget)}</td>
+            <td><strong>${formatMoney(stats.parentPaid)}</strong></td>
+            <td><span class="badge ${stats.parentOwed > 0 ? 'badge-red' : 'badge-green'}">${formatMoney(stats.parentOwed)}</span></td>
+            <td>${s.notes ? s.notes : '-'}</td>
+            <td style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="openEditStudentModal(${s.id})">Hariri</button>
+              <button class="btn btn-info btn-sm" onclick='sendWelcomeSMS(${JSON.stringify(s)})'>SMS Mzazi</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteStudent(${s.id})">Futa</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="10" style="color:var(--muted);">Hakuna wanafunzi bado.</td></tr>`;
     }
 
     // CLASSES
@@ -1395,9 +1710,19 @@
       ).join('');
       const list = db.students.filter(s => s.className === selectedClassTab);
       document.getElementById('classStudentsTable').innerHTML = list.length ? list.map(s => {
-        const paid = db.fees.filter(f => Number(f.studentId) === Number(s.id)).reduce((sum, f) => sum + Number(f.amount || 0), 0);
-        return `<tr><td>${s.name}</td><td>${s.parentName}</td><td>${s.parentPhone}</td><td><strong>${formatMoney(paid)}</strong></td></tr>`;
-      }).join('') : `<tr><td colspan="4" style="color:var(--muted);">Hakuna mwanafunzi darasa hili.</td></tr>`;
+        const stats = getStudentFeeStats(s.id);
+        return `
+          <tr>
+            <td>${s.name}</td>
+            <td>${getStudentRegDate(s)}</td>
+            <td>${s.parentName} (${stats.childrenCount})</td>
+            <td>${s.parentPhone}</td>
+            <td>${formatMoney(stats.parentTarget)}</td>
+            <td><strong>${formatMoney(stats.parentPaid)}</strong></td>
+            <td><span class="badge ${stats.parentOwed > 0 ? 'badge-red' : 'badge-green'}">${formatMoney(stats.parentOwed)}</span></td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="7" style="color:var(--muted);">Hakuna mwanafunzi darasa hili.</td></tr>`;
     }
 
     // RESULTS
@@ -1569,61 +1894,144 @@
 
     function printStudentReport() { document.body.classList.add('printing-report'); window.print(); document.body.classList.remove('printing-report'); }
 
-    // FEES
+    // FEES & SIBLING GROUPING
+    function onFeeStudentChange() {
+      const mainId = Number(document.getElementById('feeStudent')?.value || 0);
+      const box = document.getElementById('feeSiblingChecklist');
+      const summary = document.getElementById('feeSiblingSummary');
+      if (!box) return;
+      const mainStudent = db.students.find(s => Number(s.id) === mainId);
+      if (!mainStudent) {
+        box.innerHTML = `<span style="color:var(--muted); font-size:13px;">Hakuna mwanafunzi aliyechaguliwa.</span>`;
+        if (summary) summary.textContent = '';
+        return;
+      }
+      const group = getParentGroup(mainStudent);
+      const siblings = group.filter(s => Number(s.id) !== mainId);
+      if (!siblings.length) {
+        box.innerHTML = `<span style="color:var(--muted); font-size:13px;">Mzazi huyu hana mtoto mwingine aliyesajiliwa.</span>`;
+      } else {
+        box.innerHTML = siblings.map(s => `
+          <label class="check-item">
+            <input type="checkbox" class="fee-sib-chk" value="${s.id}" onchange="updateFeeSiblingRate()" />
+            <span>${s.name} (${s.className})</span>
+          </label>
+        `).join('');
+      }
+      updateFeeSiblingRate(true);
+    }
+
+    function updateFeeSiblingRate(forceSetAmount) {
+      const mainId = Number(document.getElementById('feeStudent')?.value || 0);
+      const mainStudent = db.students.find(s => Number(s.id) === mainId);
+      if (!mainStudent) return;
+      const checkedSibIds = Array.from(document.querySelectorAll('.fee-sib-chk:checked')).map(el => Number(el.value));
+      const selectedIds = [mainId, ...checkedSibIds];
+      const rate = selectedIds.length > 1 ? MULTI_CHILD_FEE : getParentFeeRate(mainStudent);
+      const amtInp = document.getElementById('feeAmount');
+      if (amtInp && (forceSetAmount || !amtInp.value)) {
+        amtInp.value = rate;
+      }
+      const summary = document.getElementById('feeSiblingSummary');
+      if (summary) {
+        const names = selectedIds.map(id => getStudent(id).name).join(', ');
+        summary.textContent = `Watoto waliochaguliwa (${selectedIds.length}): ${names} — Ada ya mzazi: ${formatMoney(rate)}.`;
+      }
+    }
+
     document.getElementById('feeForm').addEventListener('submit', function(e) {
       e.preventDefault();
-      db.fees.unshift({ id: Date.now(), studentId: Number(document.getElementById('feeStudent').value), amount: Number(document.getElementById('feeAmount').value), month: document.getElementById('feeMonth').value.trim(), date: document.getElementById('feeDate').value || today, recordedBy: currentUser.name });
-      saveDB(); this.reset(); document.getElementById('feeDate').value = today; renderFees(); renderClasses(); renderDashboard();
-      showToast("Ada imehifadhiwa.");
+      const mainId = Number(document.getElementById('feeStudent').value);
+      const checkedSibIds = Array.from(document.querySelectorAll('.fee-sib-chk:checked')).map(el => Number(el.value));
+      const studentIds = Array.from(new Set([mainId, ...checkedSibIds]));
+      const amount = Number(document.getElementById('feeAmount').value);
+      const month = document.getElementById('feeMonth').value.trim();
+      const date = document.getElementById('feeDate').value || today;
+
+      const mainStudent = getStudent(mainId);
+      const targetRate = studentIds.length > 1 ? MULTI_CHILD_FEE : getParentFeeRate(mainStudent);
+      studentIds.forEach(id => {
+        const st = db.students.find(s => Number(s.id) === Number(id));
+        if (st && (!Number(st.parentFeeRate) || Number(st.parentFeeRate) < targetRate)) {
+          st.parentFeeRate = targetRate;
+        }
+      });
+
+      db.fees.unshift({
+        id: Date.now(),
+        studentId: mainId,
+        studentIds,
+        amount,
+        month,
+        date,
+        recordedBy: currentUser.name
+      });
+      saveDB(); this.reset(); document.getElementById('feeDate').value = today;
+      populateSelects(); renderFees(); renderClasses(); renderStudents(); renderDashboard();
+      showToast(`Ada imehifadhiwa kwa wanafunzi ${studentIds.length}.`);
     });
 
     function deleteFee(id) {
       if (!confirm("Una uhakika unataka kufuta rekodi hii ya ada?")) return;
       db.fees = db.fees.filter(f => Number(f.id) !== Number(id));
-      saveDB(); renderFees(); renderClasses(); renderDashboard();
+      saveDB(); renderFees(); renderClasses(); renderStudents(); renderDashboard();
       showToast("Rekodi ya ada imefutwa.");
     }
 
     function sendFeeSMS(id) {
       const f = db.fees.find(x => x.id === id); if (!f) return;
       const s = getStudent(f.studentId);
-      const msg = `Assalam Alaikum ${s.parentName}, MADRASAT NNURI imepokea ada ya ${formatMoney(f.amount)} kwa ajili ya ${s.name} (${f.month}).`;
+      const stats = getStudentFeeStats(f.studentId);
+      const kidsLabel = (Array.isArray(f.studentIds) && f.studentIds.length > 1)
+        ? f.studentIds.map(sid => getStudent(sid).name).join(', ')
+        : s.name;
+      const msg = `Assalam Alaikum ${s.parentName}, MADRASAT NNURI imepokea ada ya ${formatMoney(f.amount)} kwa ajili ya ${kidsLabel} (${f.month}). Jumla aliyolipa mzazi: ${formatMoney(stats.parentPaid)}, Deni: ${formatMoney(stats.parentOwed)}.`;
       logSMS("Risiti ya Ada", `${s.parentName} (${s.parentPhone})`, msg); openSMSLink(s.parentPhone, msg);
     }
 
     function sendFeeReminderSMS(studentId) {
       const s = getStudent(studentId);
-      const paid = db.fees.filter(f => Number(f.studentId) === Number(studentId)).reduce((sum, f) => sum + Number(f.amount || 0), 0);
+      const stats = getStudentFeeStats(studentId);
       const monthInp = (document.getElementById('reminderMonthInput')?.value || '').trim();
       const monthPart = monthInp ? ` ya ${monthInp}` : '';
-      const msg = `Assalam Alaikum ${s.parentName}, ukumbusho wa malipo ya ada${monthPart} ya mwanao ${s.name} (${s.className}) — MADRASAT NNURI (Mipeko A, Mkuranga). Jumla iliyorekodiwa hadi sasa: ${formatMoney(paid)}. Tafadhali kamilisha malipo.`;
-      logSMS("Ukumbusho wa Ada", `${s.parentName} (${s.parentPhone})`, msg);
+      const kidsText = stats.childrenNames.join(', ');
+      const msg = `Assalam Alaikum ${s.parentName}, ukumbusho wa ada${monthPart} ya watoto wako (${kidsText}) — MADRASAT NNURI (Mipeko A, Mkuranga). Ada ya mzazi: ${formatMoney(stats.parentTarget)}, Aliyolipa: ${formatMoney(stats.parentPaid)}, Deni: ${formatMoney(stats.parentOwed)}. Tafadhali kamilisha malipo.`;
+      logSMS("Deni la Ada (Mzazi)", `${s.parentName} (${s.parentPhone})`, msg);
       openSMSLink(s.parentPhone, msg);
-      showToast(`SMS ya ukumbusho imeandaliwa kwa mzazi wa ${s.name}.`);
+      showToast(`SMS ya deni imeandaliwa kwa mzazi ${s.parentName}.`);
     }
 
     function renderFeeReminders() {
+      const targetInp = document.getElementById('feeTargetInput');
+      if (targetInp && document.activeElement !== targetInp) {
+        targetInp.value = db.feeTarget ?? SINGLE_CHILD_FEE;
+      }
       const body = document.getElementById('feeRemindersTable');
       if (!body) return;
       body.innerHTML = db.students.length ? db.students.map(s => {
-        const paid = db.fees.filter(f => Number(f.studentId) === Number(s.id)).reduce((sum, f) => sum + Number(f.amount || 0), 0);
+        const stats = getStudentFeeStats(s.id);
         return `
           <tr>
             <td><strong>${s.name}</strong></td>
             <td><span class="badge badge-green">${s.className}</span></td>
-            <td>${s.parentName} (${s.parentPhone || '-'})</td>
-            <td><strong>${formatMoney(paid)}</strong></td>
-            <td><button type="button" class="btn btn-gold btn-sm" onclick="sendFeeReminderSMS(${s.id})">🔔 SMS Ukumbusho</button></td>
+            <td>${s.parentName} (${s.parentPhone || '-'})<br><small style="color:var(--muted);">Watoto: ${stats.childrenNames.join(', ')}</small></td>
+            <td>${formatMoney(stats.parentTarget)}</td>
+            <td><strong>${formatMoney(stats.parentPaid)}</strong></td>
+            <td><span class="badge ${stats.parentOwed > 0 ? 'badge-red' : 'badge-green'}">${formatMoney(stats.parentOwed)}</span></td>
+            <td><button type="button" class="btn btn-gold btn-sm" onclick="sendFeeReminderSMS(${s.id})">🔔 SMS Deni</button></td>
           </tr>
         `;
-      }).join('') : `<tr><td colspan="5" style="color:var(--muted);">Hakuna wanafunzi waliosajiliwa bado.</td></tr>`;
+      }).join('') : `<tr><td colspan="7" style="color:var(--muted);">Hakuna wanafunzi waliosajiliwa bado.</td></tr>`;
     }
 
     function renderFees() {
       renderFeeReminders();
       document.getElementById('feesTable').innerHTML = db.fees.length ? db.fees.map(f => {
         const s = getStudent(f.studentId);
-        return `<tr><td>${f.date}</td><td>${s.name}</td><td>${s.className}</td><td>${f.month}</td><td><strong>${formatMoney(f.amount)}</strong></td><td><button class="btn btn-info btn-sm" onclick="sendFeeSMS(${f.id})">Tuma SMS</button></td><td><button class="btn btn-danger btn-sm" onclick="deleteFee(${f.id})">Futa</button></td></tr>`;
+        const kidsText = (Array.isArray(f.studentIds) && f.studentIds.length > 1)
+          ? f.studentIds.map(sid => getStudent(sid).name).join(', ')
+          : s.name;
+        return `<tr><td>${f.date}</td><td>${kidsText}</td><td>${s.className}</td><td>${f.month}</td><td><strong>${formatMoney(f.amount)}</strong></td><td><button class="btn btn-info btn-sm" onclick="sendFeeSMS(${f.id})">Tuma SMS</button></td><td><button class="btn btn-danger btn-sm" onclick="deleteFee(${f.id})">Futa</button></td></tr>`;
       }).join('') : `<tr><td colspan="7" style="color:var(--muted);">Hakuna ada.</td></tr>`;
     }
 
@@ -1763,9 +2171,17 @@
     // DASHBOARD
     function renderDashboard() {
       const totalTeachers = db.users.filter(u => u.role === 'mwalimu').length;
+      const totalPaid = db.fees.reduce((sum, f) => sum + Number(f.amount || 0), 0);
+      const uniqueParentKeys = new Set(db.students.map(s => normalizeParentKey(s)));
+      const totalOwed = Array.from(uniqueParentKeys).reduce((sum, key) => {
+        const firstStudent = db.students.find(s => normalizeParentKey(s) === key);
+        return sum + (firstStudent ? getStudentFeeStats(firstStudent.id).parentOwed : 0);
+      }, 0);
       document.getElementById('statsGrid').innerHTML = `
         <div class="stat-card"><div class="stat-label">Jumla ya Wanafunzi</div><div class="stat-value">${db.students.length}</div></div>
         <div class="stat-card blue"><div class="stat-label">Idadi ya Walimu</div><div class="stat-value">${totalTeachers}</div></div>
+        <div class="stat-card gold"><div class="stat-label">Jumla ya Ada Iliyolipwa</div><div class="stat-value">${formatMoney(totalPaid)}</div></div>
+        <div class="stat-card red"><div class="stat-label">Jumla ya Madeni ya Wazazi</div><div class="stat-value">${formatMoney(totalOwed)}</div></div>
       `;
 
       const cSel = document.getElementById('dashContribType');
