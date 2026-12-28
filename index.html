@@ -673,7 +673,7 @@
           </div>
         </section>
 
-        <!-- 6. ADA NA SMS YA RISITI -->
+        <!-- 6. ADA NA SMS YA RISITI / UKUMBUSHO -->
         <section id="sec-fees" class="section">
           <div class="card">
             <h3>Rekodi Ada ya Mwanafunzi</h3>
@@ -699,6 +699,31 @@
               <button type="submit" class="btn btn-primary">Hifadhi Ada</button>
             </form>
           </div>
+
+          <div class="card">
+            <h3>Ukumbusho wa Ada kwa Kila Mwanafunzi (SMS kwa Mzazi)</h3>
+            <div class="form-grid" style="max-width:420px; margin-bottom:12px;">
+              <div>
+                <label>Mwezi wa Ukumbusho (Hiari)</label>
+                <input type="text" id="reminderMonthInput" placeholder="mfano: Januari 2026" />
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mwanafunzi</th>
+                    <th>Darasa</th>
+                    <th>Mzazi</th>
+                    <th>Jumla Aliyolipa</th>
+                    <th>SMS Ukumbusho</th>
+                  </tr>
+                </thead>
+                <tbody id="feeRemindersTable"></tbody>
+              </table>
+            </div>
+          </div>
+
           <div class="card">
             <h3>Historia ya Malipo ya Ada</h3>
             <div class="table-wrap">
@@ -727,7 +752,7 @@
             <form id="contribForm">
               <div class="form-grid">
                 <div>
-                  <label>Jina la Mchangiaji / Mzazi</label>
+                  <label>Jina la Mchangiaji / Mzazi (unaweza kuweka na simu: Juma - 0712...)</label>
                   <input type="text" id="cName" required />
                 </div>
                 <div>
@@ -774,6 +799,7 @@
                     <th>Mchangiaji</th>
                     <th>Aina ya Mchango</th>
                     <th>Kiasi (TZS)</th>
+                    <th>SMS Mchangiaji</th>
                     <th>Kitendo</th>
                   </tr>
                 </thead>
@@ -815,10 +841,17 @@
           </div>
         </section>
 
-        <!-- 9. SMS KWA WAZAZI WOTE -->
+        <!-- 9. SMS KWA WAZAZI (WOTE AU DARASA MAHSUSI) -->
         <section id="sec-broadcast" class="section">
           <div class="card">
-            <h3>Tuma SMS Moja kwa Wazazi / Walezi Wote</h3>
+            <h3>Tuma SMS ya Vikao au Taarifa kwa Wazazi (Wote au Darasa Mahususi)</h3>
+            <div class="form-group">
+              <label for="smsTargetClass">Chagua Walengwa wa SMS</label>
+              <select id="smsTargetClass" onchange="updateSmsTargetPreview()">
+                <option value="WOTE">Wazazi Wote (Madarasa Yote)</option>
+              </select>
+              <div id="smsTargetPreview" style="margin-top:6px; font-size:13px; color:var(--muted);"></div>
+            </div>
             <div class="form-group">
               <label>Kichwa cha Ujumbe</label>
               <input type="text" id="smsTitle" placeholder="mfano: Kikao cha Wazazi" />
@@ -827,7 +860,7 @@
               <label>Ujumbe wa SMS</label>
               <textarea id="smsBody" rows="4" placeholder="Assalam Alaikum mzazi wa MADRASAT NNURI..."></textarea>
             </div>
-            <button class="btn btn-gold" onclick="sendBroadcastSMS()">Tuma SMS kwa Wazazi Wote</button>
+            <button class="btn btn-gold" onclick="sendBroadcastSMS()">Tuma SMS kwa Walengwa</button>
           </div>
           <div class="card">
             <h3>Historia ya SMS Zilizotumwa</h3>
@@ -1100,7 +1133,7 @@
 
     function openSMSLink(phone, message) {
       const clean = (phone || "").replace(/\s+/g, '');
-      if (!clean) return showToast("Namba ya simu haipo.");
+      if (!clean) return showToast("Namba ya simu haipo (SMS imerekodiwa tu).");
       window.open(`sms:${clean}?body=${encodeURIComponent(message)}`, '_blank');
     }
 
@@ -1206,6 +1239,16 @@
       document.getElementById('sClass').innerHTML = classOptions;
       document.getElementById('resClass').innerHTML = classOptions;
       renderCheckboxGrid('tClassesGrid', [CLASSES[0]], 'tcls');
+
+      const smsTargetSel = document.getElementById('smsTargetClass');
+      if (smsTargetSel) {
+        const prevTarget = smsTargetSel.value || 'WOTE';
+        smsTargetSel.innerHTML =
+          `<option value="WOTE">Wazazi Wote (Madarasa Yote)</option>` +
+          CLASSES.map(c => `<option value="${c}">Wazazi wa ${c} tu</option>`).join('');
+        if (prevTarget === 'WOTE' || CLASSES.includes(prevTarget)) smsTargetSel.value = prevTarget;
+        updateSmsTargetPreview();
+      }
 
       const cTypeFormSel = document.getElementById('cType');
       if (cTypeFormSel) {
@@ -1548,7 +1591,36 @@
       logSMS("Risiti ya Ada", `${s.parentName} (${s.parentPhone})`, msg); openSMSLink(s.parentPhone, msg);
     }
 
+    function sendFeeReminderSMS(studentId) {
+      const s = getStudent(studentId);
+      const paid = db.fees.filter(f => Number(f.studentId) === Number(studentId)).reduce((sum, f) => sum + Number(f.amount || 0), 0);
+      const monthInp = (document.getElementById('reminderMonthInput')?.value || '').trim();
+      const monthPart = monthInp ? ` ya ${monthInp}` : '';
+      const msg = `Assalam Alaikum ${s.parentName}, ukumbusho wa malipo ya ada${monthPart} ya mwanao ${s.name} (${s.className}) — MADRASAT NNURI (Mipeko A, Mkuranga). Jumla iliyorekodiwa hadi sasa: ${formatMoney(paid)}. Tafadhali kamilisha malipo.`;
+      logSMS("Ukumbusho wa Ada", `${s.parentName} (${s.parentPhone})`, msg);
+      openSMSLink(s.parentPhone, msg);
+      showToast(`SMS ya ukumbusho imeandaliwa kwa mzazi wa ${s.name}.`);
+    }
+
+    function renderFeeReminders() {
+      const body = document.getElementById('feeRemindersTable');
+      if (!body) return;
+      body.innerHTML = db.students.length ? db.students.map(s => {
+        const paid = db.fees.filter(f => Number(f.studentId) === Number(s.id)).reduce((sum, f) => sum + Number(f.amount || 0), 0);
+        return `
+          <tr>
+            <td><strong>${s.name}</strong></td>
+            <td><span class="badge badge-green">${s.className}</span></td>
+            <td>${s.parentName} (${s.parentPhone || '-'})</td>
+            <td><strong>${formatMoney(paid)}</strong></td>
+            <td><button type="button" class="btn btn-gold btn-sm" onclick="sendFeeReminderSMS(${s.id})">🔔 SMS Ukumbusho</button></td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="5" style="color:var(--muted);">Hakuna wanafunzi waliosajiliwa bado.</td></tr>`;
+    }
+
     function renderFees() {
+      renderFeeReminders();
       document.getElementById('feesTable').innerHTML = db.fees.length ? db.fees.map(f => {
         const s = getStudent(f.studentId);
         return `<tr><td>${f.date}</td><td>${s.name}</td><td>${s.className}</td><td>${f.month}</td><td><strong>${formatMoney(f.amount)}</strong></td><td><button class="btn btn-info btn-sm" onclick="sendFeeSMS(${f.id})">Tuma SMS</button></td><td><button class="btn btn-danger btn-sm" onclick="deleteFee(${f.id})">Futa</button></td></tr>`;
@@ -1562,6 +1634,24 @@
       saveDB(); this.reset(); document.getElementById('cDate').value = today; populateSelects(); renderContributions(); renderDashboard();
       showToast("Mchango umehifadhiwa.");
     });
+
+    function extractPhoneFromName(rawName) {
+      const match = (rawName || '').match(/(\+?\d[\d\s-]{7,14})/);
+      return match ? match[1].replace(/[\s-]/g, '') : '';
+    }
+
+    function sendContributionSMS(id) {
+      const c = db.contributions.find(x => Number(x.id) === Number(id));
+      if (!c) return;
+      const phone = extractPhoneFromName(c.name);
+      const msg = `Assalam Alaikum ${c.name}, MADRASAT NNURI (Mipeko A, Mkuranga) inakushukuru kwa ${c.type} wa ${formatMoney(c.amount)} tarehe ${c.date}.`;
+      logSMS("Mchango", `${c.name}${phone ? ` (${phone})` : ''}`, msg);
+      if (phone) {
+        openSMSLink(phone, msg);
+      } else {
+        showToast("SMS imerekodiwa (weka namba kwenye jina la mchangiaji ili ifungue app ya SMS).");
+      }
+    }
 
     function deleteContribution(id) {
       if (!confirm("Una uhakika unataka kufuta mchango huu?")) return;
@@ -1586,7 +1676,7 @@
         <div class="stat-card"><div class="stat-label">Jumla ya Chujio</div><div class="stat-value">${formatMoney(filtered.reduce((s,c)=>s+Number(c.amount||0),0))}</div></div>
         ${Object.entries(byType).map(([k,v]) => `<div class="stat-card blue"><div class="stat-label">${k}</div><div class="stat-value">${formatMoney(v)}</div></div>`).join('')}
       `;
-      document.getElementById('contribTable').innerHTML = filtered.length ? filtered.map(c => `<tr><td>${c.date}</td><td>${c.name}</td><td><span class="badge badge-gold">${c.type}</span></td><td><strong>${formatMoney(c.amount)}</strong></td><td><button class="btn btn-danger btn-sm" onclick="deleteContribution(${c.id})">Futa</button></td></tr>`).join('') : `<tr><td colspan="5" style="color:var(--muted);">Hakuna michango.</td></tr>`;
+      document.getElementById('contribTable').innerHTML = filtered.length ? filtered.map(c => `<tr><td>${c.date}</td><td>${c.name}</td><td><span class="badge badge-gold">${c.type}</span></td><td><strong>${formatMoney(c.amount)}</strong></td><td><button type="button" class="btn btn-info btn-sm" onclick="sendContributionSMS(${c.id})">📱 Tuma SMS</button></td><td><button class="btn btn-danger btn-sm" onclick="deleteContribution(${c.id})">Futa</button></td></tr>`).join('') : `<tr><td colspan="6" style="color:var(--muted);">Hakuna michango.</td></tr>`;
     }
 
     // ATTENDANCE
@@ -1616,15 +1706,35 @@
       }).join('') : `<tr><td colspan="6" style="color:var(--muted);">Hakuna wanafunzi.</td></tr>`;
     }
 
-    // BROADCAST
+    // BROADCAST (WOTE AU DARASA MAHSUSI)
+    function getSmsRecipients(targetClass) {
+      const matchedStudents = (!targetClass || targetClass === 'WOTE')
+        ? db.students
+        : db.students.filter(s => s.className === targetClass);
+      const phones = Array.from(new Set(matchedStudents.map(s => (s.parentPhone || '').replace(/\s+/g, '')).filter(Boolean)));
+      return { matchedStudents, phones };
+    }
+
+    function updateSmsTargetPreview() {
+      const targetClass = document.getElementById('smsTargetClass')?.value || 'WOTE';
+      const el = document.getElementById('smsTargetPreview');
+      if (!el) return;
+      const { matchedStudents, phones } = getSmsRecipients(targetClass);
+      const label = targetClass === 'WOTE' ? 'Wazazi Wote' : `Wazazi wa ${targetClass}`;
+      el.textContent = `${label}: wanafunzi ${matchedStudents.length}, namba za SMS ${phones.length}.`;
+    }
+
     function sendBroadcastSMS() {
+      const targetClass = document.getElementById('smsTargetClass')?.value || 'WOTE';
       const title = document.getElementById('smsTitle').value.trim();
       const body = document.getElementById('smsBody').value.trim();
       if (!body) return showToast("Andika ujumbe.");
-      const phones = db.students.map(s => s.parentPhone).filter(Boolean);
-      if (!phones.length) return showToast("Hakuna namba.");
+      const { phones } = getSmsRecipients(targetClass);
+      if (!phones.length) return showToast("Hakuna namba za wazazi kwa chaguo hili.");
       const msg = title ? `${title}: ${body}` : body;
-      logSMS("Tangazo (Wote)", `Wazazi ${phones.length}`, msg);
+      const label = targetClass === 'WOTE' ? `Wazazi Wote (${phones.length})` : `Wazazi - ${targetClass} (${phones.length})`;
+      const smsType = targetClass === 'WOTE' ? "Tangazo (Wote)" : `Tangazo (${targetClass})`;
+      logSMS(smsType, label, msg);
       const sep = navigator.userAgent.match(/iPhone|iPad|iPod/i) ? '&' : ';';
       window.open(`sms:${phones.join(sep)}?body=${encodeURIComponent(msg)}`, '_blank');
     }
