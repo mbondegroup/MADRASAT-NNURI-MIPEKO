@@ -280,17 +280,41 @@
       border-radius: 10px;
       border: 1px solid var(--border);
     }
-    .print-header { display: none; text-align: center; margin-bottom: 16px; }
+
+    /* PRINT & MADRASA LOGO HEADER */
+    .madrasa-header-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+    .madrasa-header-banner h2 {
+      color: var(--primary-dark);
+      font-size: 20px;
+      letter-spacing: 0.4px;
+    }
+    .madrasa-header-banner p {
+      font-size: 13px;
+      color: var(--gold);
+      font-weight: 700;
+      margin-top: 2px;
+    }
     .print-exam-banner {
       display: none;
       text-align: center;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 700;
       text-transform: uppercase;
       color: var(--primary-dark);
-      border-bottom: 2px solid var(--primary);
-      padding-bottom: 6px;
-      margin-bottom: 10px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      padding: 7px 12px;
+      margin-bottom: 12px;
     }
     .grade-legend { font-size: 12px; color: var(--muted); margin-top: 10px; }
     .report-card-box { border: 2px solid var(--primary); border-radius: 12px; padding: 18px; background: #fff; margin-top: 14px; }
@@ -329,7 +353,7 @@
     .month-box.owed { border-color: #fca5a5; background: #fef2f2; }
     .month-box.pre { opacity: 0.65; background: #f3f4f6; }
 
-    /* EDIT STUDENT MODAL */
+    /* MODALS */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -395,10 +419,11 @@
       .main-content { margin-left: 0 !important; }
       .page-container { padding: 0 !important; }
       .card { box-shadow: none !important; border: 1px solid #ccc; }
-      .print-header, .print-exam-banner { display: block !important; }
+      .madrasa-header-banner, .print-exam-banner { display: flex !important; }
+      .print-exam-banner { display: block !important; }
       body.printing-report #resultsPrintArea { display: none !important; }
       body.printing-results #reportPrintCard { display: none !important; }
-      th, td { border: 1px solid #444 !important; font-size: 12px; }
+      th, td { border: 1px solid #444 !important; font-size: 11px; }
     }
   </style>
 </head>
@@ -408,7 +433,7 @@
   <div id="loginPage">
     <div class="login-card">
       <div class="login-header">
-        <span class="login-badge">MIPEKO A, MKURANGA</span>
+        <span class="login-badge">★ ☾ MIPEKO A, MKURANGA</span>
         <h1>MADRASAT NNURI</h1>
         <p>Mfumo wa Usimamizi wa Madrasa</p>
       </div>
@@ -431,7 +456,7 @@
   <div id="app">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
-        <h2>MADRASAT NNURI</h2>
+        <h2>★ ☾ MADRASAT NNURI</h2>
         <p>Mipeko A, Mkuranga</p>
       </div>
       <nav class="sidebar-menu" id="sidebarMenu"></nav>
@@ -670,7 +695,10 @@
 
           <div id="resultsBoardView">
             <div class="card no-print">
-              <h3>1. Ongeza Somo (Add Subject) kwa Darasa Husika</h3>
+              <h3>Chagua Darasa (Kusajili Masomo &amp; Kujaza Alama)</h3>
+              <div class="class-tabs" id="resultsClassTabs" style="margin-bottom:14px;"></div>
+
+              <h3>1. Sajili Somo Jipya Kwenye Darasa Husika</h3>
               <div class="form-grid" style="align-items:end;">
                 <div>
                   <label>Darasa</label>
@@ -681,26 +709,40 @@
                   <input type="text" id="newSubjectName" placeholder="mfano: Fiqh, Tarbia, Hesabu" />
                 </div>
                 <div>
-                  <button type="button" class="btn btn-gold" onclick="addClassSubject()">+ Add Subject</button>
+                  <button type="button" class="btn btn-gold" onclick="addClassSubject()">+ Sajili Somo</button>
                 </div>
               </div>
               <div class="subject-chips" id="classSubjectsChips"></div>
             </div>
 
             <div class="card no-print">
-              <h3>2. Jaza Alama za Mtihani kwa Mwanafunzi</h3>
+              <h3>2. Jaza Alama za Mtihani — <span id="activeResultClassLabel" style="color:var(--gold);">TAMHIDI</span></h3>
               <form id="resultForm">
                 <div class="form-grid">
                   <div>
-                    <label>Jina la Mtihani / Mwezi</label>
-                    <input type="text" id="resExam" placeholder="mfano: Mtihani wa Robo ya 1" required />
+                    <label>Aina ya Mtihani</label>
+                    <select id="resExamType" onchange="toggleCustomExamInput()">
+                      <option value="JARIBIO LA NUSU MUHULA I">JARIBIO LA NUSU MUHULA I</option>
+                      <option value="MTIHANI WA MUHULA WA KWANZA">MTIHANI WA MUHULA WA KWANZA</option>
+                      <option value="JARIBIO LA NUSU MUHULA WA PILI">JARIBIO LA NUSU MUHULA WA PILI</option>
+                      <option value="MTIHANI WA MUHULA WA PILI">MTIHANI WA MUHULA WA PILI</option>
+                      <option value="CUSTOM">Chaguo la Kuandika Mtihani Unaoutaka...</option>
+                    </select>
+                  </div>
+                  <div id="resExamCustomWrap" style="display:none;">
+                    <label>Andika Jina la Mtihani Unaoutaka</label>
+                    <input type="text" id="resExamCustom" placeholder="mfano: Mtihani wa Mwisho wa Mwaka" />
                   </div>
                   <div>
-                    <label>Chagua Mwanafunzi</label>
+                    <label>Mwezi / Mwaka wa Mtihani</label>
+                    <input type="month" id="resExamMonth" />
+                  </div>
+                  <div>
+                    <label>Chagua Mwanafunzi (Wa Darasa Husika)</label>
                     <select id="resStudent" required></select>
                   </div>
                   <div>
-                    <label>Somo la Ziada (ikiwa unataka kuandika hapa)</label>
+                    <label>Somo la Ziada (Hiari — litaongezwa kwenye darasa hili)</label>
                     <input type="text" id="resExtraSubject" placeholder="mfano: Tajweed" />
                   </div>
                   <div>
@@ -714,15 +756,22 @@
             </div>
 
             <div class="card" id="resultsPrintArea">
-              <div class="print-header">
-                <h2>MADRASAT NNURI - MIPEKO A, MKURANGA</h2>
-                <p id="printMeta">Orodha ya Matokeo ya Wanafunzi</p>
+              <div class="madrasa-header-banner">
+                <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="32" r="29" fill="#064e3b" stroke="#d97706" stroke-width="3" />
+                  <path d="M39 17a15 15 0 1 0 0 30 12 12 0 1 1 0-30z" fill="#fde68a" />
+                  <polygon points="46,18 48.2,22.8 53.5,23.3 49.5,26.8 50.7,32 46,29.2 41.3,32 42.5,26.8 38.5,23.3 43.8,22.8" fill="#fbbf24" />
+                </svg>
+                <div>
+                  <h2>★ ☾ MADRASAT NNURI — MIPEKO A, MKURANGA ★ ☾</h2>
+                  <p id="printMeta">Orodha ya Matokeo ya Wanafunzi</p>
+                </div>
               </div>
               <div class="print-exam-banner" id="printExamBanner">MTIHANI</div>
               <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center; margin-bottom:14px;">
-                <h3>3. Matokeo &amp; Nafasi (1 hadi wa Mwisho)</h3>
+                <h3>3. Matokeo &amp; Nafasi — <span id="tableResultClassLabel" style="color:var(--gold);">TAMHIDI</span></h3>
                 <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <input type="text" id="resFilterExam" placeholder="Chuja jina la mtihani" oninput="renderResults()" style="width:200px;" />
+                  <input type="text" id="resFilterExam" placeholder="Chuja jina la mtihani" oninput="renderResults()" style="width:220px;" />
                   <button type="button" class="btn btn-info btn-sm" onclick="printResults()">🖨️ Print Matokeo</button>
                 </div>
               </div>
@@ -1113,10 +1162,51 @@
     </div>
   </div>
 
+  <!-- EDIT RESULT MODAL -->
+  <div id="editResultModal" class="modal-backdrop" onclick="if(event.target===this) closeEditResultModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="color:var(--primary-dark); margin:0;">Hariri Matokeo ya Mtihani</h3>
+        <button type="button" class="modal-close" onclick="closeEditResultModal()">×</button>
+      </div>
+      <form id="editResultForm">
+        <input type="hidden" id="editResultId" />
+        <div class="form-grid">
+          <div>
+            <label for="editResultStudentName">Mwanafunzi</label>
+            <input type="text" id="editResultStudentName" readonly style="background:#f3f4f6;" />
+          </div>
+          <div>
+            <label for="editResultClassName">Darasa</label>
+            <input type="text" id="editResultClassName" readonly style="background:#f3f4f6;" />
+          </div>
+          <div>
+            <label for="editResultExamType">Aina ya Mtihani</label>
+            <select id="editResultExamType" onchange="toggleEditCustomExamInput()">
+              <option value="JARIBIO LA NUSU MUHULA I">JARIBIO LA NUSU MUHULA I</option>
+              <option value="MTIHANI WA MUHULA WA KWANZA">MTIHANI WA MUHULA WA KWANZA</option>
+              <option value="JARIBIO LA NUSU MUHULA WA PILI">JARIBIO LA NUSU MUHULA WA PILI</option>
+              <option value="MTIHANI WA MUHULA WA PILI">MTIHANI WA MUHULA WA PILI</option>
+              <option value="CUSTOM">Chaguo la Kuandika Mtihani Unaoutaka...</option>
+            </select>
+          </div>
+          <div id="editResultExamCustomWrap" style="display:none;">
+            <label for="editResultExamCustom">Andika Jina la Mtihani</label>
+            <input type="text" id="editResultExamCustom" />
+          </div>
+        </div>
+        <div class="marks-grid" id="editResultMarksGrid"></div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+          <button type="button" class="btn btn-danger" onclick="closeEditResultModal()">Ghairi</button>
+          <button type="submit" class="btn btn-primary">Hifadhi Mabadiliko</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script>
-    // TAARIFA ZA MRADI WAKO MPYA WA SUPABASE
     const SUPABASE_CONFIG = {
       url: "https://hlwtfyreomwfnvpksfnh.supabase.co",
       anonKey: "sb_publishable_l_5debTb8M8VdptOxi-DBA_no2Fmm-o",
@@ -1131,6 +1221,13 @@
       "DARASA LA NNE",
       "DARASA LA TANO",
       "DARASA LA SITA"
+    ];
+
+    const EXAM_TYPES = [
+      "JARIBIO LA NUSU MUHULA I",
+      "MTIHANI WA MUHULA WA KWANZA",
+      "JARIBIO LA NUSU MUHULA WA PILI",
+      "MTIHANI WA MUHULA WA PILI"
     ];
 
     const CONTRIBUTION_TYPES = [
@@ -1150,7 +1247,6 @@
     };
 
     const MONTH_CODES = ["01","02","03","04","05","06","07","08","09","10","11","12"];
-
     const SINGLE_CHILD_FEE = 4000;
     const MULTI_CHILD_FEE = 5000;
 
@@ -1257,9 +1353,7 @@
 
     function getParentFeeRate(student) {
       const group = getParentGroup(student);
-      const explicitRates = group
-        .map(s => Number(s.parentFeeRate))
-        .filter(n => Number.isFinite(n) && n > 0);
+      const explicitRates = group.map(s => Number(s.parentFeeRate)).filter(n => Number.isFinite(n) && n > 0);
       if (explicitRates.length) return Math.max(...explicitRates);
       return group.length > 1 ? MULTI_CHILD_FEE : Number(db.feeTarget || SINGLE_CHILD_FEE);
     }
@@ -1269,36 +1363,16 @@
       const group = getParentGroup(student);
       const groupIds = new Set(group.map(s => Number(s.id)));
       const parentPaid = db.fees
-        .filter(f => {
-          if (Array.isArray(f.studentIds) && f.studentIds.length) {
-            return f.studentIds.some(id => groupIds.has(Number(id)));
-          }
-          return groupIds.has(Number(f.studentId));
-        })
-        .reduce((sum, f) => sum + Number(f.amount || 0), 0);
-      const studentPaid = db.fees
-        .filter(f => {
-          if (Array.isArray(f.studentIds) && f.studentIds.length) {
-            return f.studentIds.some(id => Number(id) === Number(studentId));
-          }
-          return Number(f.studentId) === Number(studentId);
-        })
+        .filter(f => Array.isArray(f.studentIds) && f.studentIds.length
+          ? f.studentIds.some(id => groupIds.has(Number(id)))
+          : groupIds.has(Number(f.studentId)))
         .reduce((sum, f) => sum + Number(f.amount || 0), 0);
       const parentTarget = getParentFeeRate(student);
       const parentOwed = Math.max(0, parentTarget - parentPaid);
-      return {
-        studentPaid,
-        parentPaid,
-        parentTarget,
-        parentOwed,
-        childrenCount: group.length,
-        childrenNames: group.map(s => s.name)
-      };
+      return { parentPaid, parentTarget, parentOwed, childrenCount: group.length, childrenNames: group.map(s => s.name) };
     }
 
-    function getStudentRegDate(student) {
-      return student.regDate || student.date || '-';
-    }
+    function getStudentRegDate(student) { return student.regDate || student.date || '-'; }
 
     function getFeeYear(fee) {
       const m = (fee.date || '').match(/^(\d{4})-/);
@@ -1308,23 +1382,16 @@
     }
 
     function feeMatchesMonth(fee, monthCode) {
-      const monthName = (MONTH_NAMES[monthCode] || "").toLowerCase();
       const monthText = (fee.month || "").toLowerCase();
       const aliases = {
-        "01": ["januari", "january", "jan"],
-        "02": ["februari", "february", "feb"],
-        "03": ["machi", "march", "mar"],
-        "04": ["aprili", "april", "apr"],
-        "05": ["mei", "may"],
-        "06": ["juni", "june", "jun"],
-        "07": ["julai", "july", "jul"],
-        "08": ["agosti", "august", "aug"],
-        "09": ["septemba", "september", "sep", "sept"],
-        "10": ["oktoba", "october", "oct"],
-        "11": ["novemba", "november", "nov"],
-        "12": ["desemba", "december", "dec"]
+        "01": ["januari", "january", "jan"], "02": ["februari", "february", "feb"],
+        "03": ["machi", "march", "mar"], "04": ["aprili", "april", "apr"],
+        "05": ["mei", "may"], "06": ["juni", "june", "jun"],
+        "07": ["julai", "july", "jul"], "08": ["agosti", "august", "aug"],
+        "09": ["septemba", "september", "sep", "sept"], "10": ["oktoba", "october", "oct"],
+        "11": ["novemba", "november", "nov"], "12": ["desemba", "december", "dec"]
       };
-      const terms = aliases[monthCode] || [monthName];
+      const terms = aliases[monthCode] || [(MONTH_NAMES[monthCode] || "").toLowerCase()];
       if (monthText && terms.some(t => monthText.includes(t))) return true;
       const dateMonth = (fee.date || "").match(/^\d{4}-(\d{2})-/);
       return dateMonth ? dateMonth[1] === monthCode : false;
@@ -1335,65 +1402,42 @@
       const group = getParentGroup(student);
       const groupIds = new Set(group.map(s => Number(s.id)));
       const rate = getParentFeeRate(student);
-
       const regDates = group.map(s => getStudentRegDate(s)).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
       const earliestReg = regDates[0] || '';
       const regYear = earliestReg ? earliestReg.slice(0, 4) : year;
       const regMonthCode = earliestReg ? earliestReg.slice(5, 7) : '01';
-
       const yearFees = db.fees.filter(f => {
         const matchesParent = Array.isArray(f.studentIds) && f.studentIds.length
           ? f.studentIds.some(id => groupIds.has(Number(id)))
           : groupIds.has(Number(f.studentId));
         return matchesParent && getFeeYear(f) === String(year);
       });
-
       const months = MONTH_CODES.map(code => {
         let state = 'pre';
         if (String(year) > regYear) state = 'active';
         else if (String(year) === regYear) state = code >= regMonthCode ? 'active' : 'pre';
-
-        const isFutureInCurrentYear = String(year) === currentYear && code > currentMonthCode;
-        if (state === 'active' && isFutureInCurrentYear) state = 'future';
-
-        const paid = yearFees
-          .filter(f => feeMatchesMonth(f, code))
-          .reduce((sum, f) => sum + Number(f.amount || 0), 0);
-
+        if (state === 'active' && String(year) === currentYear && code > currentMonthCode) state = 'future';
+        const paid = yearFees.filter(f => feeMatchesMonth(f, code)).reduce((sum, f) => sum + Number(f.amount || 0), 0);
         const owed = state === 'active' ? Math.max(0, rate - paid) : 0;
         return { code, name: MONTH_NAMES[code], state, paid, owed };
       });
-
       const unpaidMonths = months.filter(m => m.state === 'active' && m.owed > 0);
-      const totalOwedYear = unpaidMonths.reduce((sum, m) => sum + m.owed, 0);
-      const totalPaidYear = yearFees.reduce((sum, f) => sum + Number(f.amount || 0), 0);
-
       return {
-        student,
-        group,
-        rate,
-        earliestReg: earliestReg || '-',
-        yearFees,
-        months,
-        unpaidMonths,
-        totalPaidYear,
-        totalOwedYear
+        student, group, rate, earliestReg: earliestReg || '-', yearFees, months, unpaidMonths,
+        totalPaidYear: yearFees.reduce((sum, f) => sum + Number(f.amount || 0), 0),
+        totalOwedYear: unpaidMonths.reduce((sum, m) => sum + m.owed, 0)
       };
     }
 
     function saveFeeTarget() {
-      const val = Number(document.getElementById('feeTargetInput')?.value || 0);
-      db.feeTarget = Math.max(0, val);
-      saveDB();
-      renderAll();
-      showToast("Ada ya chaguo-msingi imehifadhiwa.");
+      db.feeTarget = Math.max(0, Number(document.getElementById('feeTargetInput')?.value || 0));
+      saveDB(); renderAll(); showToast("Ada ya chaguo-msingi imehifadhiwa.");
     }
 
     function getAllContributionTypes() {
-      const saved = db.contributions.map(c => (c.type || '').trim()).filter(Boolean);
       const map = new Map();
       CONTRIBUTION_TYPES.forEach(t => map.set(t.toLowerCase(), t));
-      saved.forEach(t => {
+      db.contributions.map(c => (c.type || '').trim()).filter(Boolean).forEach(t => {
         if (!map.has(t.toLowerCase())) map.set(t.toLowerCase(), t);
       });
       return Array.from(map.values());
@@ -1407,16 +1451,9 @@
     }
 
     async function loadFromSupabase() {
-      if (!supabaseClient) {
-        setSyncBadge("Hali ya Wingu: Haijaunganishwa (Local)", "warn");
-        return;
-      }
+      if (!supabaseClient) { setSyncBadge("Hali ya Wingu: Haijaunganishwa (Local)", "warn"); return; }
       try {
-        const { data, error } = await supabaseClient
-          .from('madrasat_state')
-          .select('data')
-          .eq('id', SUPABASE_CONFIG.rowId)
-          .single();
+        const { data, error } = await supabaseClient.from('madrasat_state').select('data').eq('id', SUPABASE_CONFIG.rowId).single();
         if (error) throw error;
         if (data && data.data && Object.keys(data.data).length) {
           db = normalizeDB(data.data);
@@ -1424,28 +1461,21 @@
           if (currentUser) {
             const refreshedUser = db.users.find(u => u.email.toLowerCase() === currentUser.email.toLowerCase());
             if (refreshedUser) currentUser = refreshedUser;
-            populateSelects();
-            renderAll();
+            populateSelects(); renderAll();
           }
         }
         setSyncBadge("Wingu: Imesawazishwa", "ok");
-      } catch (err) {
-        setSyncBadge("Wingu: Hitilafu ya Mtandao", "warn");
-      }
+      } catch (err) { setSyncBadge("Wingu: Hitilafu ya Mtandao", "warn"); }
     }
 
     async function pushToSupabase() {
       if (!supabaseClient) return;
       setSyncBadge("Wingu: Inahifadhi...", "warn");
       try {
-        const { error } = await supabaseClient
-          .from('madrasat_state')
-          .upsert({ id: SUPABASE_CONFIG.rowId, data: db, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+        const { error } = await supabaseClient.from('madrasat_state').upsert({ id: SUPABASE_CONFIG.rowId, data: db, updated_at: new Date().toISOString() }, { onConflict: 'id' });
         if (error) throw error;
         setSyncBadge("Wingu: Imesawazishwa", "ok");
-      } catch (err) {
-        setSyncBadge("Wingu: Imesubiri Mtandao", "warn");
-      }
+      } catch (err) { setSyncBadge("Wingu: Imesubiri Mtandao", "warn"); }
     }
 
     function saveDB() {
@@ -1454,26 +1484,16 @@
       cloudSaveTimer = setTimeout(pushToSupabase, 350);
     }
 
-    async function manualCloudSync() {
-      await pushToSupabase();
-      await loadFromSupabase();
-      showToast("Usawazishaji wa Supabase umekamilika.");
-    }
+    async function manualCloudSync() { await pushToSupabase(); await loadFromSupabase(); showToast("Usawazishaji wa Supabase umekamilika."); }
 
     function subscribeRealtime() {
       if (!supabaseClient) return;
-      supabaseClient
-        .channel('madrasat_nnuri_realtime')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'madrasat_state' }, () => {
-          loadFromSupabase();
-        })
-        .subscribe();
+      supabaseClient.channel('madrasat_nnuri_realtime').on('postgres_changes', { event: '*', schema: 'public', table: 'madrasat_state' }, () => loadFromSupabase()).subscribe();
     }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
+      t.textContent = msg; t.style.display = 'block';
       clearTimeout(window.toastTimer);
       window.toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3500);
     }
@@ -1488,11 +1508,7 @@
       window.open(`sms:${clean}?body=${encodeURIComponent(message)}`, '_blank');
     }
 
-    function logSMS(type, recipient, message) {
-      db.smsHistory.unshift({ date: today, type, recipient, message });
-      saveDB();
-      renderSMSHistory();
-    }
+    function logSMS(type, recipient, message) { db.smsHistory.unshift({ date: today, type, recipient, message }); saveDB(); renderSMSHistory(); }
 
     // LOGIN
     document.getElementById('loginForm').addEventListener('submit', async function(e) {
@@ -1501,22 +1517,12 @@
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const pass = document.getElementById('loginPassword').value.trim();
       const user = db.users.find(u => u.email.toLowerCase() === email && u.pass === pass);
-      if (!user) {
-        document.getElementById('loginError').style.display = 'block';
-        return;
-      }
+      if (!user) { document.getElementById('loginError').style.display = 'block'; return; }
       document.getElementById('loginError').style.display = 'none';
-      currentUser = user;
-      startApp();
+      currentUser = user; startApp();
     });
 
-    function logout() {
-      currentUser = null;
-      document.getElementById('app').style.display = 'none';
-      document.getElementById('loginPage').style.display = 'flex';
-      document.getElementById('loginForm').reset();
-    }
-
+    function logout() { currentUser = null; document.getElementById('app').style.display = 'none'; document.getElementById('loginPage').style.display = 'flex'; document.getElementById('loginForm').reset(); }
     function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
 
     function startApp() {
@@ -1530,12 +1536,11 @@
       document.getElementById('cDate').value = today;
       document.getElementById('contribMonthFilter').value = currentMonth;
       document.getElementById('attDate').value = today;
+      document.getElementById('resExamMonth').value = currentMonth;
       document.getElementById('feeTargetInput').value = db.feeTarget ?? SINGLE_CHILD_FEE;
       syncRegistrationFeeSuggestion();
 
-      buildMenu();
-      populateSelects();
-      renderAll();
+      buildMenu(); populateSelects(); renderAll();
       showSection('dashboard', 'Dashibodi Kuu');
     }
 
@@ -1577,36 +1582,29 @@
       renderAll();
     }
 
-    function openClassFromDashboard(className) {
-      selectedClassTab = className;
-      showSection('classes', 'Madarasa (7)');
-    }
-
+    function openClassFromDashboard(className) { selectedClassTab = className; showSection('classes', 'Madarasa (7)'); }
     function renderCheckboxGrid(containerId, selectedList, prefix) {
-      document.getElementById(containerId).innerHTML = CLASSES.map(c => `
-        <label class="check-item">
-          <input type="checkbox" class="${prefix}-chk" value="${c}" ${selectedList.includes(c) ? 'checked' : ''} />
-          <span>${c}</span>
-        </label>
-      `).join('');
+      document.getElementById(containerId).innerHTML = CLASSES.map(c =>
+        `<label class="check-item"><input type="checkbox" class="${prefix}-chk" value="${c}" ${selectedList.includes(c) ? 'checked' : ''} /><span>${c}</span></label>`
+      ).join('');
     }
-
     function getCheckedValues(prefix) { return Array.from(document.querySelectorAll(`.${prefix}-chk:checked`)).map(el => el.value); }
 
     function populateSelects() {
       const sortedStudents = getSortedStudents();
       const classOptions = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
       document.getElementById('sClass').innerHTML = classOptions;
-      document.getElementById('resClass').innerHTML = classOptions;
+      const resClassSel = document.getElementById('resClass');
+      const prevResClass = CLASSES.includes(resClassSel.value) ? resClassSel.value : CLASSES[0];
+      resClassSel.innerHTML = classOptions;
+      resClassSel.value = prevResClass;
       document.getElementById('editStudentClass').innerHTML = classOptions;
       renderCheckboxGrid('tClassesGrid', [CLASSES[0]], 'tcls');
 
       const smsTargetSel = document.getElementById('smsTargetClass');
       if (smsTargetSel) {
         const prevTarget = smsTargetSel.value || 'WOTE';
-        smsTargetSel.innerHTML =
-          `<option value="WOTE">Wazazi Wote (Madarasa Yote)</option>` +
-          CLASSES.map(c => `<option value="${c}">Wazazi wa ${c} tu</option>`).join('');
+        smsTargetSel.innerHTML = `<option value="WOTE">Wazazi Wote (Madarasa Yote)</option>` + CLASSES.map(c => `<option value="${c}">Wazazi wa ${c} tu</option>`).join('');
         if (prevTarget === 'WOTE' || CLASSES.includes(prevTarget)) smsTargetSel.value = prevTarget;
         updateSmsTargetPreview();
       }
@@ -1615,9 +1613,7 @@
       if (cTypeFormSel) {
         const prevCType = cTypeFormSel.value;
         const allTypes = getAllContributionTypes();
-        cTypeFormSel.innerHTML =
-          `<option value="">-- Chagua Aina ya Mchango --</option>` +
-          allTypes.map(t => `<option value="${t.replace(/"/g, '&quot;')}">${t}</option>`).join('');
+        cTypeFormSel.innerHTML = `<option value="">-- Chagua Aina ya Mchango --</option>` + allTypes.map(t => `<option value="${t.replace(/"/g, '&quot;')}">${t}</option>`).join('');
         if (allTypes.includes(prevCType)) cTypeFormSel.value = prevCType;
       }
 
@@ -1637,19 +1633,14 @@
       const prevFeeStudent = feeSel.value;
       const studentOptions = sortedStudents.map(s => `<option value="${s.id}">${s.name} (${s.className})</option>`).join('');
       feeSel.innerHTML = studentOptions;
-      if (prevFeeStudent && db.students.some(s => String(s.id) === String(prevFeeStudent))) {
-        feeSel.value = prevFeeStudent;
-      }
+      if (prevFeeStudent && db.students.some(s => String(s.id) === String(prevFeeStudent))) feeSel.value = prevFeeStudent;
       document.getElementById('rStudent').innerHTML = studentOptions;
 
       const yearSel = document.getElementById('ledgerYearSelect');
       if (yearSel) {
         const years = new Set([currentYear]);
         db.fees.forEach(f => years.add(getFeeYear(f)));
-        db.students.forEach(s => {
-          const d = getStudentRegDate(s);
-          if (/^\d{4}-/.test(d)) years.add(d.slice(0, 4));
-        });
+        db.students.forEach(s => { const d = getStudentRegDate(s); if (/^\d{4}-/.test(d)) years.add(d.slice(0, 4)); });
         const sortedYears = Array.from(years).sort((a, b) => b.localeCompare(a));
         const prevYear = yearSel.value || currentYear;
         yearSel.innerHTML = sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
@@ -1662,9 +1653,7 @@
         ledgerStudentSel.innerHTML = sortedStudents.length
           ? sortedStudents.map(s => `<option value="${s.id}">${s.name} (${s.className}) — ${s.parentName}</option>`).join('')
           : `<option value="">Hakuna mwanafunzi</option>`;
-        if (prevLedgerSt && db.students.some(s => String(s.id) === String(prevLedgerSt))) {
-          ledgerStudentSel.value = prevLedgerSt;
-        }
+        if (prevLedgerSt && db.students.some(s => String(s.id) === String(prevLedgerSt))) ledgerStudentSel.value = prevLedgerSt;
       }
 
       onFeeStudentChange();
@@ -1679,23 +1668,8 @@
       const teachingClasses = getCheckedValues('tcls');
       if (!pass || !teachingClasses.length) return showToast("Jaza nenosiri na uchague angalau darasa moja.");
       if (db.users.some(u => u.email.toLowerCase() === email)) return showToast("Email hii tayari imesajiliwa.");
-
-      db.users.push({
-        id: Date.now(),
-        name: document.getElementById('tName').value.trim(),
-        email,
-        phone: document.getElementById('tPhone').value.trim(),
-        pass,
-        role: 'mwalimu',
-        teachingClasses,
-        supervisedClasses: [teachingClasses[0]]
-      });
-      saveDB();
-      this.reset();
-      populateSelects();
-      renderTeachers();
-      renderDashboard();
-      showToast("Mwalimu amesajiliwa na kuhifadhiwa.");
+      db.users.push({ id: Date.now(), name: document.getElementById('tName').value.trim(), email, phone: document.getElementById('tPhone').value.trim(), pass, role: 'mwalimu', teachingClasses, supervisedClasses: [teachingClasses[0]] });
+      saveDB(); this.reset(); populateSelects(); renderTeachers(); renderDashboard(); showToast("Mwalimu amesajiliwa.");
     });
 
     function loadTeacherSupervisedClasses() {
@@ -1709,32 +1683,19 @@
       const t = db.users.find(u => Number(u.id) === id);
       if (!t) return;
       t.supervisedClasses = getCheckedValues('supcls');
-      saveDB();
-      populateSelects();
-      renderTeachers();
-      showToast("Madarasa ya usimamizi yamehifadhiwa.");
+      saveDB(); populateSelects(); renderTeachers(); showToast("Madarasa ya usimamizi yamehifadhiwa.");
     }
 
     function deleteTeacher(id) {
       if (Number(id) === 1) return showToast("Huwezi kumfuta Mwalimu Mkuu.");
       db.users = db.users.filter(u => u.id !== id);
-      saveDB();
-      populateSelects();
-      renderTeachers();
-      renderDashboard();
+      saveDB(); populateSelects(); renderTeachers(); renderDashboard();
     }
 
     function renderTeachers() {
       const teachers = db.users.filter(u => u.role === 'mwalimu');
       document.getElementById('teachersTable').innerHTML = teachers.length ? teachers.map(t => `
-        <tr>
-          <td>${t.name}</td>
-          <td>${t.email}</td>
-          <td>${t.phone}</td>
-          <td>${(t.teachingClasses || []).map(c => `<span class="badge badge-green">${c}</span>`).join('') || '-'}</td>
-          <td>${(t.supervisedClasses || []).map(c => `<span class="badge badge-gold">${c}</span>`).join('') || '-'}</td>
-          <td><button class="btn btn-danger btn-sm" onclick="deleteTeacher(${t.id})">Futa</button></td>
-        </tr>
+        <tr><td>${t.name}</td><td>${t.email}</td><td>${t.phone}</td><td>${(t.teachingClasses || []).map(c => `<span class="badge badge-green">${c}</span>`).join('') || '-'}</td><td>${(t.supervisedClasses || []).map(c => `<span class="badge badge-gold">${c}</span>`).join('') || '-'}</td><td><button class="btn btn-danger btn-sm" onclick="deleteTeacher(${t.id})">Futa</button></td></tr>
       `).join('') : `<tr><td colspan="6" style="color:var(--muted);">Hakuna mwalimu aliyesajiliwa bado.</td></tr>`;
     }
 
@@ -1743,26 +1704,18 @@
       manualFeeRateEdited = true;
       const val = Number(document.getElementById('sFeeRate')?.value || 0);
       const hint = document.getElementById('sFeeHint');
-      if (hint) {
-        hint.textContent = val > 0 ? `Ada ya mzazi huyu: ${formatMoney(val)}` : `Pendekezo: 4,000 TZS (1) / 5,000 TZS (2+)`;
-      }
+      if (hint) hint.textContent = val > 0 ? `Ada ya mzazi huyu: ${formatMoney(val)}` : `Pendekezo: 4,000 TZS (1) / 5,000 TZS (2+)`;
     }
 
     function syncRegistrationFeeSuggestion() {
       const phone = (document.getElementById('pPhone')?.value || '').replace(/\D+/g, '');
       const name = (document.getElementById('pName')?.value || '').trim().toLowerCase();
-      const existingCount = (phone || name)
-        ? db.students.filter(s => normalizeParentKey(s) === (phone || name)).length
-        : 0;
+      const existingCount = (phone || name) ? db.students.filter(s => normalizeParentKey(s) === (phone || name)).length : 0;
       const suggested = existingCount >= 1 ? MULTI_CHILD_FEE : SINGLE_CHILD_FEE;
       const inp = document.getElementById('sFeeRate');
       const hint = document.getElementById('sFeeHint');
       if (inp && !manualFeeRateEdited) inp.value = suggested;
-      if (hint) {
-        hint.textContent = existingCount >= 1
-          ? `Mzazi huyu tayari ana mtoto/watoto ${existingCount} — pendekezo ni ${formatMoney(MULTI_CHILD_FEE)}.`
-          : `Mtoto 1: ${formatMoney(SINGLE_CHILD_FEE)} | Watoto 2+: ${formatMoney(MULTI_CHILD_FEE)}.`;
-      }
+      if (hint) hint.textContent = existingCount >= 1 ? `Mzazi huyu tayari ana mtoto/watoto ${existingCount} — pendekezo ni ${formatMoney(MULTI_CHILD_FEE)}.` : `Mtoto 1: ${formatMoney(SINGLE_CHILD_FEE)} | Watoto 2+: ${formatMoney(MULTI_CHILD_FEE)}.`;
     }
 
     document.getElementById('pPhone').addEventListener('input', syncRegistrationFeeSuggestion);
@@ -1783,29 +1736,17 @@
       const parentPhone = document.getElementById('pPhone').value.trim();
       const notes = (document.getElementById('sNotes')?.value || '').trim();
       if (!name || !parentName || !parentPhone) return showToast("Jaza taarifa zote za mwanafunzi na mzazi.");
-
       const tempStudent = { id: Date.now(), name, className, regDate, parentName, parentPhone, notes };
       const existingGroup = db.students.filter(s => normalizeParentKey(s) === normalizeParentKey(tempStudent));
       const defaultRate = existingGroup.length >= 1 ? MULTI_CHILD_FEE : SINGLE_CHILD_FEE;
       const rawRate = Number(document.getElementById('sFeeRate')?.value || 0);
       const parentFeeRate = rawRate > 0 ? rawRate : defaultRate;
-
-      existingGroup.forEach(s => {
-        if (!Number(s.parentFeeRate) || Number(s.parentFeeRate) < parentFeeRate) {
-          s.parentFeeRate = parentFeeRate;
-        }
-      });
-
+      existingGroup.forEach(s => { if (!Number(s.parentFeeRate) || Number(s.parentFeeRate) < parentFeeRate) s.parentFeeRate = parentFeeRate; });
       const student = { ...tempStudent, parentFeeRate };
       db.students.push(student);
       selectedStudentFilterClass = className;
-      saveDB();
-      document.getElementById('studentForm').reset();
-      document.getElementById('sRegDate').value = today;
-      manualFeeRateEdited = false;
-      syncRegistrationFeeSuggestion();
-      populateSelects();
-      renderAll();
+      saveDB(); document.getElementById('studentForm').reset(); document.getElementById('sRegDate').value = today;
+      manualFeeRateEdited = false; syncRegistrationFeeSuggestion(); populateSelects(); renderAll();
       showToast(`Mwanafunzi amesajiliwa na kuwekwa ${className}.`);
       if (sendSmsAfter) sendWelcomeSMS(student);
     }
@@ -1828,16 +1769,13 @@
       document.getElementById('editStudentModal').classList.add('open');
     }
 
-    function closeEditStudentModal() {
-      document.getElementById('editStudentModal').classList.remove('open');
-    }
+    function closeEditStudentModal() { document.getElementById('editStudentModal').classList.remove('open'); }
 
     document.getElementById('editStudentForm').addEventListener('submit', function(e) {
       e.preventDefault();
       const id = Number(document.getElementById('editStudentId').value);
       const student = db.students.find(item => Number(item.id) === id);
       if (!student) return;
-
       const oldKey = normalizeParentKey(student);
       student.name = document.getElementById('editStudentName').value.trim();
       student.className = document.getElementById('editStudentClass').value;
@@ -1847,58 +1785,34 @@
       const newRate = Math.max(0, Number(document.getElementById('editParentFeeRate').value || 0));
       student.parentFeeRate = newRate;
       student.notes = document.getElementById('editStudentNotes').value.trim();
-
       const newKey = normalizeParentKey(student);
       db.students.forEach(other => {
-        if (normalizeParentKey(other) === oldKey || normalizeParentKey(other) === newKey) {
-          if (normalizeParentKey(other) === newKey) {
-            other.parentName = student.parentName;
-            other.parentPhone = student.parentPhone;
-            other.parentFeeRate = newRate;
-          }
-        }
+        if (normalizeParentKey(other) === newKey) { other.parentName = student.parentName; other.parentPhone = student.parentPhone; other.parentFeeRate = newRate; }
       });
-
-      saveDB();
-      closeEditStudentModal();
-      populateSelects();
-      renderAll();
-      showToast("Taarifa za mwanafunzi zimehaririwa na kuhifadhiwa.");
+      saveDB(); closeEditStudentModal(); populateSelects(); renderAll(); showToast("Taarifa za mwanafunzi zimehaririwa.");
     });
 
-    function selectStudentFilterClass(c) {
-      selectedStudentFilterClass = c;
-      renderStudents();
-    }
+    function selectStudentFilterClass(c) { selectedStudentFilterClass = c; renderStudents(); }
 
     function renderStudents() {
       const tabsEl = document.getElementById('studentFilterTabs');
       if (tabsEl) {
-        const allTabs = ["YOTE", ...CLASSES];
-        tabsEl.innerHTML = allTabs.map(c =>
+        tabsEl.innerHTML = ["YOTE", ...CLASSES].map(c =>
           `<button type="button" class="class-tab ${c === selectedStudentFilterClass ? 'active' : ''}" onclick="selectStudentFilterClass('${c}')">${c === 'YOTE' ? 'Madarasa Yote' : c}</button>`
         ).join('');
       }
       const query = (document.getElementById('studentSearchInput')?.value || '').trim().toLowerCase();
       const list = getSortedStudents().filter(s => {
         const matchClass = selectedStudentFilterClass === 'YOTE' || s.className === selectedStudentFilterClass;
-        const matchQuery = !query ||
-          (s.name || '').toLowerCase().includes(query) ||
-          (s.parentName || '').toLowerCase().includes(query) ||
-          (s.parentPhone || '').toLowerCase().includes(query);
+        const matchQuery = !query || (s.name || '').toLowerCase().includes(query) || (s.parentName || '').toLowerCase().includes(query) || (s.parentPhone || '').toLowerCase().includes(query);
         return matchClass && matchQuery;
       });
-
       document.getElementById('studentsTable').innerHTML = list.map(s => {
         const stats = getStudentFeeStats(s.id);
         return `
           <tr>
-            <td>${s.name}</td>
-            <td><span class="badge badge-green">${s.className}</span></td>
-            <td>${getStudentRegDate(s)}</td>
-            <td>${s.parentName} (${stats.childrenCount})</td>
-            <td>${s.parentPhone}</td>
-            <td>${formatMoney(stats.parentTarget)}</td>
+            <td>${s.name}</td><td><span class="badge badge-green">${s.className}</span></td><td>${getStudentRegDate(s)}</td>
+            <td>${s.parentName} (${stats.childrenCount})</td><td>${s.parentPhone}</td><td>${formatMoney(stats.parentTarget)}</td>
             <td><strong>${formatMoney(stats.parentPaid)}</strong></td>
             <td><span class="badge ${stats.parentOwed > 0 ? 'badge-red' : 'badge-green'}">${formatMoney(stats.parentOwed)}</span></td>
             <td>${s.notes ? s.notes : '-'}</td>
@@ -1921,27 +1835,49 @@
       const list = getSortedStudents().filter(s => s.className === selectedClassTab);
       document.getElementById('classStudentsTable').innerHTML = list.length ? list.map(s => {
         const stats = getStudentFeeStats(s.id);
-        return `
-          <tr>
-            <td>${s.name}</td>
-            <td>${getStudentRegDate(s)}</td>
-            <td>${s.parentName} (${stats.childrenCount})</td>
-            <td>${s.parentPhone}</td>
-            <td>${formatMoney(stats.parentTarget)}</td>
-            <td><strong>${formatMoney(stats.parentPaid)}</strong></td>
-            <td><span class="badge ${stats.parentOwed > 0 ? 'badge-red' : 'badge-green'}">${formatMoney(stats.parentOwed)}</span></td>
-          </tr>
-        `;
+        return `<tr><td>${s.name}</td><td>${getStudentRegDate(s)}</td><td>${s.parentName} (${stats.childrenCount})</td><td>${s.parentPhone}</td><td>${formatMoney(stats.parentTarget)}</td><td><strong>${formatMoney(stats.parentPaid)}</strong></td><td><span class="badge ${stats.parentOwed > 0 ? 'badge-red' : 'badge-green'}">${formatMoney(stats.parentOwed)}</span></td></tr>`;
       }).join('') : `<tr><td colspan="7" style="color:var(--muted);">Hakuna mwanafunzi darasa hili.</td></tr>`;
     }
 
-    // RESULTS
+    // RESULTS & EXAM TYPES
+    function toggleCustomExamInput() {
+      const sel = document.getElementById('resExamType');
+      const wrap = document.getElementById('resExamCustomWrap');
+      if (sel && wrap) wrap.style.display = sel.value === 'CUSTOM' ? 'block' : 'none';
+    }
+
+    function toggleEditCustomExamInput() {
+      const sel = document.getElementById('editResultExamType');
+      const wrap = document.getElementById('editResultExamCustomWrap');
+      if (sel && wrap) wrap.style.display = sel.value === 'CUSTOM' ? 'block' : 'none';
+    }
+
+    function getSelectedExamLabel() {
+      const type = document.getElementById('resExamType')?.value || EXAM_TYPES[0];
+      const baseExam = type === 'CUSTOM'
+        ? (document.getElementById('resExamCustom')?.value || '').trim()
+        : type;
+      const ym = (document.getElementById('resExamMonth')?.value || '').trim();
+      if (!baseExam) return '';
+      if (ym && /^\d{4}-\d{2}$/.test(ym)) {
+        const [y, m] = ym.split('-');
+        return `${baseExam} (${MONTH_NAMES[m]} ${y})`;
+      }
+      return baseExam;
+    }
+
     function switchResultsTab(tab) {
       document.getElementById('resultsBoardView').style.display = tab === 'board' ? 'block' : 'none';
       document.getElementById('resultsReportView').style.display = tab === 'report' ? 'block' : 'none';
       document.getElementById('tabResBoard').classList.toggle('active', tab === 'board');
       document.getElementById('tabResReport').classList.toggle('active', tab === 'report');
       if (tab === 'report') populateReportSelect();
+    }
+
+    function selectResultClass(c) {
+      const sel = document.getElementById('resClass');
+      if (sel) sel.value = c;
+      onResultClassChange(); renderResults();
     }
 
     function getClassSubjects(c) {
@@ -1954,21 +1890,31 @@
       const sub = document.getElementById('newSubjectName').value.trim();
       if (!sub) return showToast("Andika jina la somo.");
       const list = getClassSubjects(c);
-      if (!list.includes(sub)) { list.push(sub); saveDB(); }
+      if (!list.some(item => item.toLowerCase() === sub.toLowerCase())) {
+        list.push(sub); saveDB(); showToast(`Somo "${sub}" limesajiliwa kwenye ${c}.`);
+      } else { showToast(`Somo "${sub}" lipo tayari kwenye ${c}.`); }
       document.getElementById('newSubjectName').value = '';
-      onResultClassChange();
-      renderResults();
+      onResultClassChange(); renderResults();
     }
 
     function removeClassSubject(c, sub) {
       db.classSubjects[c] = getClassSubjects(c).filter(s => s !== sub);
-      saveDB();
-      onResultClassChange();
-      renderResults();
+      saveDB(); onResultClassChange(); renderResults();
     }
 
     function onResultClassChange() {
       const c = document.getElementById('resClass').value || CLASSES[0];
+      const tabsEl = document.getElementById('resultsClassTabs');
+      if (tabsEl) {
+        tabsEl.innerHTML = CLASSES.map(cls =>
+          `<button type="button" class="class-tab ${cls === c ? 'active' : ''}" onclick="selectResultClass('${cls}')">${cls}</button>`
+        ).join('');
+      }
+      const activeLbl = document.getElementById('activeResultClassLabel');
+      const tableLbl = document.getElementById('tableResultClassLabel');
+      if (activeLbl) activeLbl.textContent = c;
+      if (tableLbl) tableLbl.textContent = c;
+
       const subjects = getClassSubjects(c);
       document.getElementById('classSubjectsChips').innerHTML = subjects.map(sub =>
         `<span class="chip">${sub} <button type="button" onclick="removeClassSubject('${c}', '${sub.replace(/'/g, "\\'")}')">×</button></span>`
@@ -1986,8 +1932,9 @@
       e.preventDefault();
       const className = document.getElementById('resClass').value;
       const studentId = Number(document.getElementById('resStudent').value);
-      const exam = document.getElementById('resExam').value.trim();
-      if (!studentId) return showToast("Chagua mwanafunzi.");
+      const exam = getSelectedExamLabel();
+      if (!exam) return showToast("Chagua au andika jina la mtihani.");
+      if (!studentId) return showToast("Chagua mwanafunzi wa darasa hili.");
       const scores = {};
       document.querySelectorAll('.subject-score-input').forEach(inp => { scores[inp.dataset.subject] = Number(inp.value || 0); });
       const extraSub = document.getElementById('resExtraSubject').value.trim();
@@ -1995,7 +1942,7 @@
       if (extraSub && extraScoreVal !== '') {
         scores[extraSub] = Number(extraScoreVal);
         const list = getClassSubjects(className);
-        if (!list.includes(extraSub)) list.push(extraSub);
+        if (!list.some(s => s.toLowerCase() === extraSub.toLowerCase())) list.push(extraSub);
       }
       const existingIdx = db.results.findIndex(r => r.className === className && Number(r.studentId) === studentId && r.exam.toLowerCase() === exam.toLowerCase());
       const record = { id: existingIdx >= 0 ? db.results[existingIdx].id : Date.now(), className, studentId, exam, scores };
@@ -2003,11 +1950,61 @@
       saveDB();
       document.getElementById('resExtraSubject').value = '';
       document.getElementById('resExtraScore').value = '';
-      onResultClassChange();
-      renderResults();
-      populateReportSelect();
+      document.getElementById('resExamCustom').value = '';
+      onResultClassChange(); renderResults(); populateReportSelect();
       showToast("Matokeo yamehifadhiwa.");
     });
+
+    function openEditResultModal(resultId) {
+      const r = db.results.find(item => Number(item.id) === Number(resultId));
+      if (!r) return showToast("Rekodi ya mtihani haikupatikana.");
+      const s = getStudent(r.studentId);
+      const classSubs = getClassSubjects(r.className);
+      const allSubs = Array.from(new Set([...classSubs, ...Object.keys(r.scores || {})]));
+      document.getElementById('editResultId').value = r.id;
+      document.getElementById('editResultStudentName').value = s.name;
+      document.getElementById('editResultClassName').value = r.className;
+
+      const examSel = document.getElementById('editResultExamType');
+      const customInp = document.getElementById('editResultExamCustom');
+      const matchedType = EXAM_TYPES.find(t => (r.exam || '').startsWith(t));
+      if (matchedType) {
+        examSel.value = matchedType;
+        customInp.value = r.exam || '';
+      } else {
+        examSel.value = 'CUSTOM';
+        customInp.value = r.exam || '';
+      }
+      toggleEditCustomExamInput();
+
+      document.getElementById('editResultMarksGrid').innerHTML = allSubs.map(sub => {
+        const val = r.scores && r.scores[sub] !== undefined ? r.scores[sub] : 0;
+        return `<div><label>${sub} (0–100)</label><input type="number" class="edit-result-score" data-subject="${sub.replace(/"/g, '&quot;')}" min="0" max="100" value="${val}" required /></div>`;
+      }).join('');
+      document.getElementById('editResultModal').classList.add('open');
+    }
+
+    function closeEditResultModal() { document.getElementById('editResultModal').classList.remove('open'); }
+
+    document.getElementById('editResultForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('editResultId').value);
+      const r = db.results.find(item => Number(item.id) === id);
+      if (!r) return;
+      const type = document.getElementById('editResultExamType').value;
+      const customVal = document.getElementById('editResultExamCustom').value.trim();
+      r.exam = type === 'CUSTOM' ? (customVal || r.exam) : (customVal || type);
+      const updatedScores = {};
+      document.querySelectorAll('.edit-result-score').forEach(inp => { updatedScores[inp.dataset.subject] = Number(inp.value || 0); });
+      r.scores = updatedScores;
+      saveDB(); closeEditResultModal(); renderResults(); populateReportSelect(); showToast("Matokeo yamehaririwa.");
+    });
+
+    function deleteResult(resultId) {
+      if (!confirm("Una uhakika unataka kufuta rekodi hii ya mtihani?")) return;
+      db.results = db.results.filter(item => Number(item.id) !== Number(resultId));
+      saveDB(); renderResults(); populateReportSelect(); showToast("Rekodi ya mtihani imefutwa.");
+    }
 
     function computeResultSummary(resultId) {
       const r = db.results.find(item => Number(item.id) === Number(resultId));
@@ -2026,8 +2023,12 @@
       const info = computeResultSummary(resultId);
       if (!info) return;
       const { record: r, student: s, total, avg, grade, position, outOf } = info;
-      const msg = `Assalam Alaikum ${s.parentName}, matokeo ya ${s.name} (${s.className}) - ${r.exam} (MADRASAT NNURI): Jumla ${total}, Wastani ${avg.toFixed(1)}, Grade ${grade}, Nafasi ${position}/${outOf}.`;
-      logSMS("Matokeo ya Mtihani", `${s.parentName} (${s.parentPhone})`, msg);
+      const entries = Object.entries(r.scores || {});
+      const subjectsSummary = entries.length
+        ? entries.map(([sub, score]) => `${sub}: ${score} (${getGrade(Number(score))})`).join(', ')
+        : 'Hakuna alama';
+      const msg = `Assalam Alaikum ${s.parentName}, ★ ☾ MADRASAT NNURI — Matokeo kamili ya ${s.name} (${s.className}), ${r.exam}: ${subjectsSummary}. Jumla: ${total}, Wastani: ${avg.toFixed(1)}, Daraja/Grade: ${grade}, Nafasi: ${position}/${outOf}.`;
+      logSMS("Matokeo Kamili", `${s.parentName} (${s.parentPhone})`, msg);
       openSMSLink(s.parentPhone, msg);
     }
 
@@ -2035,9 +2036,12 @@
 
     function printResults() {
       const c = document.getElementById('resClass').value;
-      const ex = document.getElementById('resFilterExam').value.trim() || "Mitihani Yote";
-      document.getElementById('printExamBanner').textContent = ex;
-      document.getElementById('printMeta').textContent = `Darasa: ${c} | Tarehe: ${today}`;
+      const ex = document.getElementById('resFilterExam').value.trim() || "MITIHANI YOTE";
+      const ym = document.getElementById('resExamMonth')?.value || currentMonth;
+      const [y, m] = ym.split('-');
+      const monthLabel = MONTH_NAMES[m] ? `${MONTH_NAMES[m]} ${y}` : ym;
+      document.getElementById('printExamBanner').textContent = `★ ☾ ${ex} — ${monthLabel} ★ ☾`;
+      document.getElementById('printMeta').textContent = `Darasa: ${c} | Mwezi: ${monthLabel} | Tarehe: ${today}`;
       document.body.classList.add('printing-results');
       window.print();
       document.body.classList.remove('printing-results');
@@ -2050,23 +2054,33 @@
       const rows = db.results.filter(r => r.className === c && (!filter || r.exam.toLowerCase().includes(filter)))
         .map(r => {
           const s = getStudent(r.studentId);
-          const allSubs = Array.from(new Set([...subjects, ...Object.keys(r.scores || {})]));
-          const total = allSubs.reduce((sum, sub) => sum + Number((r.scores && r.scores[sub]) || 0), 0);
-          const avg = allSubs.length ? total / allSubs.length : 0;
+          const total = subjects.reduce((sum, sub) => sum + Number((r.scores && r.scores[sub]) || 0), 0);
+          const avg = subjects.length ? total / subjects.length : 0;
           return { ...r, studentName: s.name, total, avg, grade: getGrade(avg) };
         }).sort((a, b) => b.total - a.total || b.avg - a.avg || a.studentName.localeCompare(b.studentName, 'sw', { sensitivity: 'base' }));
-      const unionSubs = Array.from(new Set([...subjects, ...rows.flatMap(r => Object.keys(r.scores || {}))]));
-      document.getElementById('resultsTableHead').innerHTML = `<th>Nafasi</th><th>Mwanafunzi</th><th>Mtihani</th>${unionSubs.map(s => `<th>${s}</th>`).join('')}<th>Jumla</th><th>Wastani</th><th>Grade</th><th class="no-print">SMS Mzazi</th>`;
+
+      document.getElementById('resultsTableHead').innerHTML = `<th>Nafasi</th><th>Mwanafunzi</th><th>Mtihani</th>${subjects.map(s => `<th>${s}</th>`).join('')}<th>Jumla</th><th>Wastani</th><th>Grade</th><th class="no-print">Vitendo</th>`;
       document.getElementById('resultsTableBody').innerHTML = rows.length ? rows.map((r, idx) => `
         <tr>
           <td><span class="badge ${idx === 0 ? 'badge-gold' : 'badge-blue'}">${idx + 1}</span></td>
           <td><strong>${r.studentName}</strong></td>
           <td>${r.exam}</td>
-          ${unionSubs.map(sub => `<td>${r.scores && r.scores[sub] !== undefined ? r.scores[sub] : '-'}</td>`).join('')}
-          <td><strong>${r.total}</strong></td><td>${r.avg.toFixed(1)}</td><td><span class="badge badge-green">${r.grade}</span></td>
-          <td class="no-print"><button type="button" class="btn btn-gold btn-sm" onclick="sendResultSMS(${r.id})">📱 SMS Mzazi</button></td>
+          ${subjects.map(sub => {
+            if (r.scores && r.scores[sub] !== undefined) {
+              const sc = Number(r.scores[sub]);
+              const gr = getGrade(sc);
+              return `<td><strong>${sc}</strong> <span class="badge badge-green">${gr}</span></td>`;
+            }
+            return `<td>-</td>`;
+          }).join('')}
+          <td><strong>${r.total}</strong></td><td>${r.avg.toFixed(1)}</td><td><span class="badge badge-gold">${r.grade}</span></td>
+          <td class="no-print" style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="openEditResultModal(${r.id})">Hariri</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteResult(${r.id})">Futa</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="sendResultSMS(${r.id})">📱 SMS</button>
+          </td>
         </tr>
-      `).join('') : `<tr><td colspan="${unionSubs.length + 7}" style="color:var(--muted);">Hakuna matokeo.</td></tr>`;
+      `).join('') : `<tr><td colspan="${subjects.length + 7}" style="color:var(--muted);">Hakuna matokeo ya darasa hili.</td></tr>`;
     }
 
     function populateReportSelect() {
@@ -2088,13 +2102,20 @@
       const entries = Object.entries(r.scores || {});
       document.getElementById('reportCardContent').innerHTML = `
         <div class="report-card-box">
-          <div style="text-align:center; border-bottom:2px solid var(--primary); padding-bottom:10px; margin-bottom:14px;">
-            <h2 style="color:var(--primary-dark);">MADRASAT NNURI - MIPEKO A, MKURANGA</h2>
-            <p style="font-weight:700; color:var(--gold); margin-top:4px;">${r.exam}</p>
+          <div class="madrasa-header-banner" style="display:flex;">
+            <svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true">
+              <circle cx="32" cy="32" r="29" fill="#064e3b" stroke="#d97706" stroke-width="3" />
+              <path d="M39 17a15 15 0 1 0 0 30 12 12 0 1 1 0-30z" fill="#fde68a" />
+              <polygon points="46,18 48.2,22.8 53.5,23.3 49.5,26.8 50.7,32 46,29.2 41.3,32 42.5,26.8 38.5,23.3 43.8,22.8" fill="#fbbf24" />
+            </svg>
+            <div>
+              <h2>★ ☾ MADRASAT NNURI — MIPEKO A, MKURANGA ★ ☾</h2>
+              <p>${r.exam}</p>
+            </div>
           </div>
           <p><strong>Mwanafunzi:</strong> ${s.name} | <strong>Darasa:</strong> ${s.className} | <strong>Mzazi:</strong> ${s.parentName} (${s.parentPhone || '-'})</p>
           <table style="margin-top:12px;"><thead><tr><th>Somo</th><th>Alama</th><th>Grade</th></tr></thead><tbody>
-            ${entries.map(([sub, score]) => `<tr><td>${sub}</td><td>${score}</td><td><strong>${getGrade(Number(score))}</strong></td></tr>`).join('')}
+            ${entries.map(([sub, score]) => `<tr><td>${sub}</td><td><strong>${score}</strong></td><td><span class="badge badge-green">${getGrade(Number(score))}</span></td></tr>`).join('')}
           </tbody></table>
           <div style="margin-top:14px; display:flex; gap:18px; flex-wrap:wrap;">
             <span><strong>Jumla:</strong> ${total}</span><span><strong>Wastani:</strong> ${avg.toFixed(1)}</span><span><strong>Grade:</strong> ${grade}</span><span><strong>Nafasi:</strong> ${position}/${outOf}</span>
@@ -2105,30 +2126,18 @@
 
     function printStudentReport() { document.body.classList.add('printing-report'); window.print(); document.body.classList.remove('printing-report'); }
 
-    // FEES & SIBLING GROUPING
+    // FEES, CONTRIBUTIONS, ATTENDANCE, BROADCAST, REPORTS, DASHBOARD
     function onFeeStudentChange() {
       const mainId = Number(document.getElementById('feeStudent')?.value || 0);
       const box = document.getElementById('feeSiblingChecklist');
       const summary = document.getElementById('feeSiblingSummary');
       if (!box) return;
       const mainStudent = db.students.find(s => Number(s.id) === mainId);
-      if (!mainStudent) {
-        box.innerHTML = `<span style="color:var(--muted); font-size:13px;">Hakuna mwanafunzi aliyechaguliwa.</span>`;
-        if (summary) summary.textContent = '';
-        return;
-      }
-      const group = getParentGroup(mainStudent);
-      const siblings = group.filter(s => Number(s.id) !== mainId);
-      if (!siblings.length) {
-        box.innerHTML = `<span style="color:var(--muted); font-size:13px;">Mzazi huyu hana mtoto mwingine aliyesajiliwa.</span>`;
-      } else {
-        box.innerHTML = siblings.map(s => `
-          <label class="check-item">
-            <input type="checkbox" class="fee-sib-chk" value="${s.id}" onchange="updateFeeSiblingRate()" />
-            <span>${s.name} (${s.className})</span>
-          </label>
-        `).join('');
-      }
+      if (!mainStudent) { box.innerHTML = `<span style="color:var(--muted); font-size:13px;">Hakuna mwanafunzi.</span>`; if (summary) summary.textContent = ''; return; }
+      const siblings = getParentGroup(mainStudent).filter(s => Number(s.id) !== mainId);
+      box.innerHTML = siblings.length
+        ? siblings.map(s => `<label class="check-item"><input type="checkbox" class="fee-sib-chk" value="${s.id}" onchange="updateFeeSiblingRate()" /><span>${s.name} (${s.className})</span></label>`).join('')
+        : `<span style="color:var(--muted); font-size:13px;">Mzazi huyu hana mtoto mwingine aliyesajiliwa.</span>`;
       updateFeeSiblingRate(true);
     }
 
@@ -2140,14 +2149,9 @@
       const selectedIds = [mainId, ...checkedSibIds];
       const rate = selectedIds.length > 1 ? MULTI_CHILD_FEE : getParentFeeRate(mainStudent);
       const amtInp = document.getElementById('feeAmount');
-      if (amtInp && (forceSetAmount || !amtInp.value)) {
-        amtInp.value = rate;
-      }
+      if (amtInp && (forceSetAmount || !amtInp.value)) amtInp.value = rate;
       const summary = document.getElementById('feeSiblingSummary');
-      if (summary) {
-        const names = selectedIds.map(id => getStudent(id).name).join(', ');
-        summary.textContent = `Watoto waliochaguliwa (${selectedIds.length}): ${names} — Ada ya mzazi: ${formatMoney(rate)}.`;
-      }
+      if (summary) summary.textContent = `Watoto waliochaguliwa (${selectedIds.length}): ${selectedIds.map(id => getStudent(id).name).join(', ')} — Ada ya mzazi: ${formatMoney(rate)}.`;
     }
 
     document.getElementById('feeForm').addEventListener('submit', function(e) {
@@ -2158,380 +2162,134 @@
       const amount = Number(document.getElementById('feeAmount').value);
       const month = document.getElementById('feeMonth').value.trim();
       const date = document.getElementById('feeDate').value || today;
-
-      const mainStudent = getStudent(mainId);
-      const targetRate = studentIds.length > 1 ? MULTI_CHILD_FEE : getParentFeeRate(mainStudent);
-      studentIds.forEach(id => {
-        const st = db.students.find(s => Number(s.id) === Number(id));
-        if (st && (!Number(st.parentFeeRate) || Number(st.parentFeeRate) < targetRate)) {
-          st.parentFeeRate = targetRate;
-        }
-      });
-
-      db.fees.unshift({
-        id: Date.now(),
-        studentId: mainId,
-        studentIds,
-        amount,
-        month,
-        date,
-        recordedBy: currentUser.name
-      });
-      saveDB(); this.reset(); document.getElementById('feeDate').value = today;
-      populateSelects(); renderFees(); renderClasses(); renderStudents(); renderDashboard();
+      const targetRate = studentIds.length > 1 ? MULTI_CHILD_FEE : getParentFeeRate(getStudent(mainId));
+      studentIds.forEach(id => { const st = db.students.find(s => Number(s.id) === Number(id)); if (st && (!Number(st.parentFeeRate) || Number(st.parentFeeRate) < targetRate)) st.parentFeeRate = targetRate; });
+      db.fees.unshift({ id: Date.now(), studentId: mainId, studentIds, amount, month, date, recordedBy: currentUser.name });
+      saveDB(); this.reset(); document.getElementById('feeDate').value = today; populateSelects(); renderFees(); renderClasses(); renderStudents(); renderDashboard();
       showToast(`Ada imehifadhiwa kwa wanafunzi ${studentIds.length}.`);
     });
 
-    function deleteFee(id) {
-      if (!confirm("Una uhakika unataka kufuta rekodi hii ya ada?")) return;
-      db.fees = db.fees.filter(f => Number(f.id) !== Number(id));
-      saveDB(); renderFees(); renderClasses(); renderStudents(); renderDashboard();
-      showToast("Rekodi ya ada imefutwa.");
-    }
+    function deleteFee(id) { if (!confirm("Una uhakika unataka kufuta rekodi hii ya ada?")) return; db.fees = db.fees.filter(f => Number(f.id) !== Number(id)); saveDB(); renderFees(); renderClasses(); renderStudents(); renderDashboard(); }
 
     function sendFeeSMS(id) {
       const f = db.fees.find(x => x.id === id); if (!f) return;
-      const s = getStudent(f.studentId);
-      const stats = getStudentFeeStats(f.studentId);
-      const kidsLabel = (Array.isArray(f.studentIds) && f.studentIds.length > 1)
-        ? f.studentIds.map(sid => getStudent(sid).name).join(', ')
-        : s.name;
+      const s = getStudent(f.studentId); const stats = getStudentFeeStats(f.studentId);
+      const kidsLabel = (Array.isArray(f.studentIds) && f.studentIds.length > 1) ? f.studentIds.map(sid => getStudent(sid).name).join(', ') : s.name;
       const msg = `Assalam Alaikum ${s.parentName}, MADRASAT NNURI imepokea ada ya ${formatMoney(f.amount)} kwa ajili ya ${kidsLabel} (${f.month}). Jumla aliyolipa mzazi: ${formatMoney(stats.parentPaid)}, Deni: ${formatMoney(stats.parentOwed)}.`;
       logSMS("Risiti ya Ada", `${s.parentName} (${s.parentPhone})`, msg); openSMSLink(s.parentPhone, msg);
     }
 
     function sendFeeReminderSMS(studentId) {
-      const s = getStudent(studentId);
-      const year = document.getElementById('ledgerYearSelect')?.value || currentYear;
+      const s = getStudent(studentId); const year = document.getElementById('ledgerYearSelect')?.value || currentYear;
       const ledger = computeYearlyParentLedger(studentId, year);
-      const kidsText = ledger.group.map(g => g.name).join(', ');
-      const unpaidText = ledger.unpaidMonths.length
-        ? ledger.unpaidMonths.map(m => `${m.name} (${formatMoney(m.owed)})`).join(', ')
-        : 'Hakuna mwezi unaodaiwa';
-      const msg = `Assalam Alaikum ${s.parentName}, ukumbusho wa ada ya mwaka ${year} kwa watoto wako (${kidsText}) — MADRASAT NNURI (Mipeko A, Mkuranga). Miezi inayodaiwa: ${unpaidText}. Jumla ya deni: ${formatMoney(ledger.totalOwedYear)}.`;
-      logSMS("Deni la Ada (Mzazi)", `${s.parentName} (${s.parentPhone})`, msg);
-      openSMSLink(s.parentPhone, msg);
-      showToast(`SMS ya deni imeandaliwa kwa mzazi ${s.parentName}.`);
+      const unpaidText = ledger.unpaidMonths.length ? ledger.unpaidMonths.map(m => `${m.name} (${formatMoney(m.owed)})`).join(', ') : 'Hakuna mwezi unaodaiwa';
+      const msg = `Assalam Alaikum ${s.parentName}, ukumbusho wa ada ya mwaka ${year} kwa watoto wako (${ledger.group.map(g => g.name).join(', ')}) — MADRASAT NNURI. Miezi inayodaiwa: ${unpaidText}. Jumla ya deni: ${formatMoney(ledger.totalOwedYear)}.`;
+      logSMS("Deni la Ada (Mzazi)", `${s.parentName} (${s.parentPhone})`, msg); openSMSLink(s.parentPhone, msg);
     }
 
-    function sendYearlyLedgerSMS() {
-      const studentId = Number(document.getElementById('ledgerStudentSelect')?.value || 0);
-      if (!studentId) return showToast("Chagua mwanafunzi / mzazi.");
-      sendFeeReminderSMS(studentId);
-    }
+    function sendYearlyLedgerSMS() { const studentId = Number(document.getElementById('ledgerStudentSelect')?.value || 0); if (studentId) sendFeeReminderSMS(studentId); }
 
     function renderYearlyParentLedger() {
       const studentId = Number(document.getElementById('ledgerStudentSelect')?.value || 0);
       const year = document.getElementById('ledgerYearSelect')?.value || currentYear;
-      const summaryEl = document.getElementById('yearlyLedgerSummary');
-      const monthsEl = document.getElementById('yearlyMonthsGrid');
-      const tableEl = document.getElementById('yearlyLedgerPaymentsTable');
-      if (!studentId || !db.students.length) {
-        if (summaryEl) summaryEl.textContent = "Hakuna rekodi ya mwanafunzi/mzazi kwa mwaka huu.";
-        if (monthsEl) monthsEl.innerHTML = '';
-        if (tableEl) tableEl.innerHTML = '';
-        return;
-      }
-
+      const summaryEl = document.getElementById('yearlyLedgerSummary'); const monthsEl = document.getElementById('yearlyMonthsGrid'); const tableEl = document.getElementById('yearlyLedgerPaymentsTable');
+      if (!studentId || !db.students.length) { if (summaryEl) summaryEl.textContent = "Hakuna rekodi."; if (monthsEl) monthsEl.innerHTML = ''; if (tableEl) tableEl.innerHTML = ''; return; }
       const ledger = computeYearlyParentLedger(studentId, year);
-      const unpaidNames = ledger.unpaidMonths.map(m => m.name).join(', ') || 'Hakuna';
-      if (summaryEl) {
-        summaryEl.innerHTML =
-          `<strong>Mzazi:</strong> ${ledger.student.parentName} (${ledger.student.parentPhone || '-'}) | ` +
-          `<strong>Watoto:</strong> ${ledger.group.map(g => `${g.name} [${g.className}]`).join(', ')} | ` +
-          `<strong>Usajili wa Kwanza:</strong> ${ledger.earliestReg} | ` +
-          `<strong>Ada/Mwezi:</strong> ${formatMoney(ledger.rate)} | ` +
-          `<strong>Imelipwa (${year}):</strong> ${formatMoney(ledger.totalPaidYear)} | ` +
-          `<strong>Miezi Inayodaiwa:</strong> ${unpaidNames} | ` +
-          `<strong>Jumla ya Deni (${year}):</strong> <strong>${formatMoney(ledger.totalOwedYear)}</strong>`;
-      }
-
-      if (monthsEl) {
-        monthsEl.innerHTML = ledger.months.map(m => {
-          let cls = 'pre', badge = 'Kabla ya Usajili', detail = '-';
-          if (m.state === 'active') {
-            if (m.owed > 0) {
-              cls = 'owed'; badge = 'Anadaiwa'; detail = `Amelipa ${formatMoney(m.paid)} | Deni ${formatMoney(m.owed)}`;
-            } else {
-              cls = 'paid'; badge = 'Amelipa'; detail = `Amelipa ${formatMoney(m.paid)}`;
-            }
-          } else if (m.state === 'future') {
-            badge = 'Bado'; detail = m.paid > 0 ? `Amelipa ${formatMoney(m.paid)}` : 'Haujafika';
-          }
-          return `
-            <div class="month-box ${cls}">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong>${m.name}</strong>
-                <span class="badge ${m.state==='active'&&m.owed>0?'badge-red':m.state==='active'?'badge-green':'badge-blue'}">${badge}</span>
-              </div>
-              <div style="font-size:12px; margin-top:6px; color:var(--text);">${detail}</div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      if (tableEl) {
-        tableEl.innerHTML = ledger.yearFees.length ? ledger.yearFees.map(f => {
-          const kids = (Array.isArray(f.studentIds) && f.studentIds.length)
-            ? f.studentIds.map(id => getStudent(id).name).join(', ')
-            : getStudent(f.studentId).name;
-          return `<tr><td>${f.date}</td><td>${f.month}</td><td>${kids}</td><td>${f.recordedBy || '-'}</td><td><strong>${formatMoney(f.amount)}</strong></td></tr>`;
-        }).join('') : `<tr><td colspan="5" style="color:var(--muted);">Hakuna malipo yaliyorekodiwa mwaka ${year}.</td></tr>`;
-      }
+      if (summaryEl) summaryEl.innerHTML = `<strong>Mzazi:</strong> ${ledger.student.parentName} (${ledger.student.parentPhone || '-'}) | <strong>Watoto:</strong> ${ledger.group.map(g => `${g.name} [${g.className}]`).join(', ')} | <strong>Ada/Mwezi:</strong> ${formatMoney(ledger.rate)} | <strong>Imelipwa (${year}):</strong> ${formatMoney(ledger.totalPaidYear)} | <strong>Deni (${year}):</strong> <strong>${formatMoney(ledger.totalOwedYear)}</strong>`;
+      if (monthsEl) monthsEl.innerHTML = ledger.months.map(m => `<div class="month-box ${m.state==='active'&&m.owed>0?'owed':m.state==='active'?'paid':'pre'}"><strong>${m.name}</strong><div style="font-size:12px;margin-top:6px;">${m.state==='active'?(m.owed>0?`Deni ${formatMoney(m.owed)}`:`Amelipa ${formatMoney(m.paid)}`):'-'}</div></div>`).join('');
+      if (tableEl) tableEl.innerHTML = ledger.yearFees.length ? ledger.yearFees.map(f => `<tr><td>${f.date}</td><td>${f.month}</td><td>${(Array.isArray(f.studentIds)&&f.studentIds.length?f.studentIds.map(id=>getStudent(id).name).join(', '):getStudent(f.studentId).name)}</td><td>${f.recordedBy||'-'}</td><td><strong>${formatMoney(f.amount)}</strong></td></tr>`).join('') : `<tr><td colspan="5" style="color:var(--muted);">Hakuna malipo mwaka ${year}.</td></tr>`;
     }
 
     function renderFeeReminders() {
-      const targetInp = document.getElementById('feeTargetInput');
-      if (targetInp && document.activeElement !== targetInp) {
-        targetInp.value = db.feeTarget ?? SINGLE_CHILD_FEE;
-      }
-      const body = document.getElementById('feeRemindersTable');
-      if (!body) return;
-      const sortedStudents = getSortedStudents();
-      body.innerHTML = sortedStudents.length ? sortedStudents.map(s => {
+      const body = document.getElementById('feeRemindersTable'); if (!body) return;
+      body.innerHTML = getSortedStudents().length ? getSortedStudents().map(s => {
         const stats = getStudentFeeStats(s.id);
-        return `
-          <tr>
-            <td><strong>${s.name}</strong></td>
-            <td><span class="badge badge-green">${s.className}</span></td>
-            <td>${s.parentName} (${s.parentPhone || '-'})<br><small style="color:var(--muted);">Watoto: ${stats.childrenNames.join(', ')}</small></td>
-            <td>${formatMoney(stats.parentTarget)}</td>
-            <td><strong>${formatMoney(stats.parentPaid)}</strong></td>
-            <td><span class="badge ${stats.parentOwed > 0 ? 'badge-red' : 'badge-green'}">${formatMoney(stats.parentOwed)}</span></td>
-            <td><button type="button" class="btn btn-gold btn-sm" onclick="sendFeeReminderSMS(${s.id})">🔔 SMS Deni</button></td>
-          </tr>
-        `;
-      }).join('') : `<tr><td colspan="7" style="color:var(--muted);">Hakuna wanafunzi waliosajiliwa bado.</td></tr>`;
+        return `<tr><td><strong>${s.name}</strong></td><td><span class="badge badge-green">${s.className}</span></td><td>${s.parentName} (${s.parentPhone || '-'})</td><td>${formatMoney(stats.parentTarget)}</td><td><strong>${formatMoney(stats.parentPaid)}</strong></td><td><span class="badge ${stats.parentOwed > 0 ? 'badge-red' : 'badge-green'}">${formatMoney(stats.parentOwed)}</span></td><td><button type="button" class="btn btn-gold btn-sm" onclick="sendFeeReminderSMS(${s.id})">🔔 SMS Deni</button></td></tr>`;
+      }).join('') : `<tr><td colspan="7" style="color:var(--muted);">Hakuna wanafunzi.</td></tr>`;
     }
 
     function renderFees() {
-      renderFeeReminders();
-      renderYearlyParentLedger();
+      renderFeeReminders(); renderYearlyParentLedger();
       document.getElementById('feesTable').innerHTML = db.fees.length ? db.fees.map(f => {
         const s = getStudent(f.studentId);
-        const kidsText = (Array.isArray(f.studentIds) && f.studentIds.length > 1)
-          ? f.studentIds.map(sid => getStudent(sid).name).join(', ')
-          : s.name;
+        const kidsText = (Array.isArray(f.studentIds) && f.studentIds.length > 1) ? f.studentIds.map(sid => getStudent(sid).name).join(', ') : s.name;
         return `<tr><td>${f.date}</td><td>${kidsText}</td><td>${s.className}</td><td>${f.month}</td><td><strong>${formatMoney(f.amount)}</strong></td><td><button class="btn btn-info btn-sm" onclick="sendFeeSMS(${f.id})">Tuma SMS</button></td><td><button class="btn btn-danger btn-sm" onclick="deleteFee(${f.id})">Futa</button></td></tr>`;
       }).join('') : `<tr><td colspan="7" style="color:var(--muted);">Hakuna ada.</td></tr>`;
     }
 
-    // CONTRIBUTIONS
     document.getElementById('contribForm').addEventListener('submit', function(e) {
       e.preventDefault();
       db.contributions.unshift({ id: Date.now(), name: document.getElementById('cName').value.trim(), type: document.getElementById('cType').value.trim(), amount: Number(document.getElementById('cAmount').value), date: document.getElementById('cDate').value || today });
-      saveDB(); this.reset(); document.getElementById('cDate').value = today; populateSelects(); renderContributions(); renderDashboard();
-      showToast("Mchango umehifadhiwa.");
+      saveDB(); this.reset(); document.getElementById('cDate').value = today; populateSelects(); renderContributions(); renderDashboard(); showToast("Mchango umehifadhiwa.");
     });
 
-    function extractPhoneFromName(rawName) {
-      const match = (rawName || '').match(/(\+?\d[\d\s-]{7,14})/);
-      return match ? match[1].replace(/[\s-]/g, '') : '';
-    }
-
+    function extractPhoneFromName(rawName) { const m = (rawName || '').match(/(\+?\d[\d\s-]{7,14})/); return m ? m[1].replace(/[\s-]/g, '') : ''; }
     function sendContributionSMS(id) {
-      const c = db.contributions.find(x => Number(x.id) === Number(id));
-      if (!c) return;
+      const c = db.contributions.find(x => Number(x.id) === Number(id)); if (!c) return;
       const phone = extractPhoneFromName(c.name);
-      const msg = `Assalam Alaikum ${c.name}, MADRASAT NNURI (Mipeko A, Mkuranga) inakushukuru kwa ${c.type} wa ${formatMoney(c.amount)} tarehe ${c.date}.`;
+      const msg = `Assalam Alaikum ${c.name}, MADRASAT NNURI inakushukuru kwa ${c.type} wa ${formatMoney(c.amount)} tarehe ${c.date}.`;
       logSMS("Mchango", `${c.name}${phone ? ` (${phone})` : ''}`, msg);
-      if (phone) {
-        openSMSLink(phone, msg);
-      } else {
-        showToast("SMS imerekodiwa (weka namba kwenye jina la mchangiaji ili ifungue app ya SMS).");
-      }
+      if (phone) openSMSLink(phone, msg); else showToast("SMS imerekodiwa.");
     }
-
-    function deleteContribution(id) {
-      if (!confirm("Una uhakika unataka kufuta mchango huu?")) return;
-      db.contributions = db.contributions.filter(c => Number(c.id) !== Number(id));
-      saveDB(); populateSelects(); renderContributions(); renderDashboard();
-      showToast("Mchango umefutwa.");
-    }
+    function deleteContribution(id) { if (!confirm("Futa mchango huu?")) return; db.contributions = db.contributions.filter(c => Number(c.id) !== Number(id)); saveDB(); populateSelects(); renderContributions(); renderDashboard(); }
 
     function renderContributions() {
-      const typeSelect = document.getElementById('contribTypeFilter');
-      const prevType = typeSelect.value || 'YOTE';
+      const typeSelect = document.getElementById('contribTypeFilter'); const prevType = typeSelect.value || 'YOTE';
       const types = getAllContributionTypes();
       typeSelect.innerHTML = `<option value="YOTE">Aina Zote</option>` + types.map(t => `<option value="${t.replace(/"/g, '&quot;')}">${t}</option>`).join('');
       if (prevType === 'YOTE' || types.includes(prevType)) typeSelect.value = prevType;
-      const month = document.getElementById('contribMonthFilter').value;
-      const type = typeSelect.value;
+      const month = document.getElementById('contribMonthFilter').value; const type = typeSelect.value;
       const monthItems = db.contributions.filter(c => !month || (c.date || '').startsWith(month));
       const filtered = monthItems.filter(c => type === 'YOTE' || (c.type || '').trim().toLowerCase() === type.toLowerCase());
-      const byType = {}; monthItems.forEach(c => { byType[c.type] = (byType[c.type] || 0) + Number(c.amount || 0); });
-      document.getElementById('contribSummaryGrid').innerHTML = `
-        <div class="stat-card gold"><div class="stat-label">Jumla ya Mwezi</div><div class="stat-value">${formatMoney(monthItems.reduce((s,c)=>s+Number(c.amount||0),0))}</div></div>
-        <div class="stat-card"><div class="stat-label">Jumla ya Chujio</div><div class="stat-value">${formatMoney(filtered.reduce((s,c)=>s+Number(c.amount||0),0))}</div></div>
-        ${Object.entries(byType).map(([k,v]) => `<div class="stat-card blue"><div class="stat-label">${k}</div><div class="stat-value">${formatMoney(v)}</div></div>`).join('')}
-      `;
+      document.getElementById('contribSummaryGrid').innerHTML = `<div class="stat-card gold"><div class="stat-label">Jumla ya Mwezi</div><div class="stat-value">${formatMoney(monthItems.reduce((s,c)=>s+Number(c.amount||0),0))}</div></div><div class="stat-card"><div class="stat-label">Jumla ya Chujio</div><div class="stat-value">${formatMoney(filtered.reduce((s,c)=>s+Number(c.amount||0),0))}</div></div>`;
       document.getElementById('contribTable').innerHTML = filtered.length ? filtered.map(c => `<tr><td>${c.date}</td><td>${c.name}</td><td><span class="badge badge-gold">${c.type}</span></td><td><strong>${formatMoney(c.amount)}</strong></td><td><button type="button" class="btn btn-info btn-sm" onclick="sendContributionSMS(${c.id})">📱 Tuma SMS</button></td><td><button class="btn btn-danger btn-sm" onclick="deleteContribution(${c.id})">Futa</button></td></tr>`).join('') : `<tr><td colspan="6" style="color:var(--muted);">Hakuna michango.</td></tr>`;
     }
 
-    // ATTENDANCE
-    function setAttendance(id, status) {
-      const date = document.getElementById('attDate').value || today;
-      if (!db.attendance[date]) db.attendance[date] = {};
-      db.attendance[date][id] = status;
-      saveDB(); renderAttendance();
-    }
-
-    function sendAbsenceSMS(id) {
-      const date = document.getElementById('attDate').value || today;
-      const s = getStudent(id);
-      const msg = `Assalam Alaikum ${s.parentName}, ${s.name} (${s.className}) hakuhudhuria MADRASAT NNURI tarehe ${date}.`;
-      logSMS("Taarifa ya Utoro", `${s.parentName} (${s.parentPhone})`, msg); openSMSLink(s.parentPhone, msg);
-    }
-
+    function setAttendance(id, status) { const date = document.getElementById('attDate').value || today; if (!db.attendance[date]) db.attendance[date] = {}; db.attendance[date][id] = status; saveDB(); renderAttendance(); }
+    function sendAbsenceSMS(id) { const date = document.getElementById('attDate').value || today; const s = getStudent(id); const msg = `Assalam Alaikum ${s.parentName}, ${s.name} (${s.className}) hakuhudhuria MADRASAT NNURI tarehe ${date}.`; logSMS("Taarifa ya Utoro", `${s.parentName} (${s.parentPhone})`, msg); openSMSLink(s.parentPhone, msg); }
     function renderAttendance() {
-      const date = document.getElementById('attDate').value || today;
-      const cFilter = document.getElementById('attClass').value || 'YOTE';
-      const dayAtt = db.attendance[date] || {};
+      const date = document.getElementById('attDate').value || today; const cFilter = document.getElementById('attClass').value || 'YOTE'; const dayAtt = db.attendance[date] || {};
       const list = getSortedStudents().filter(s => cFilter === 'YOTE' || s.className === cFilter);
-      document.getElementById('attendanceTable').innerHTML = list.length ? list.map(s => {
-        const st = dayAtt[s.id] || "Haijarekodiwa";
-        const cls = st === "Yupo" ? "badge-green" : st === "Hayupo" ? "badge-red" : "badge-gold";
-        return `<tr><td>${s.name}</td><td>${s.className}</td><td>${s.parentName}</td><td><span class="badge ${cls}">${st}</span></td><td><button class="btn btn-primary btn-sm" onclick="setAttendance(${s.id},'Yupo')">Yupo</button> <button class="btn btn-danger btn-sm" onclick="setAttendance(${s.id},'Hayupo')">Hayupo</button></td><td><button class="btn btn-gold btn-sm" onclick="sendAbsenceSMS(${s.id})">SMS Utoro</button></td></tr>`;
-      }).join('') : `<tr><td colspan="6" style="color:var(--muted);">Hakuna wanafunzi.</td></tr>`;
+      document.getElementById('attendanceTable').innerHTML = list.length ? list.map(s => { const st = dayAtt[s.id] || "Haijarekodiwa"; return `<tr><td>${s.name}</td><td>${s.className}</td><td>${s.parentName}</td><td><span class="badge ${st==='Yupo'?'badge-green':st==='Hayupo'?'badge-red':'badge-gold'}">${st}</span></td><td><button class="btn btn-primary btn-sm" onclick="setAttendance(${s.id},'Yupo')">Yupo</button> <button class="btn btn-danger btn-sm" onclick="setAttendance(${s.id},'Hayupo')">Hayupo</button></td><td><button class="btn btn-gold btn-sm" onclick="sendAbsenceSMS(${s.id})">SMS Utoro</button></td></tr>`; }).join('') : `<tr><td colspan="6" style="color:var(--muted);">Hakuna wanafunzi.</td></tr>`;
     }
 
-    // BROADCAST (WOTE AU DARASA MAHSUSI)
     function getSmsRecipients(targetClass) {
-      const matchedStudents = (!targetClass || targetClass === 'WOTE')
-        ? db.students
-        : db.students.filter(s => s.className === targetClass);
+      const matchedStudents = (!targetClass || targetClass === 'WOTE') ? db.students : db.students.filter(s => s.className === targetClass);
       const phones = Array.from(new Set(matchedStudents.map(s => (s.parentPhone || '').replace(/\s+/g, '')).filter(Boolean)));
       return { matchedStudents, phones };
     }
-
-    function updateSmsTargetPreview() {
-      const targetClass = document.getElementById('smsTargetClass')?.value || 'WOTE';
-      const el = document.getElementById('smsTargetPreview');
-      if (!el) return;
-      const { matchedStudents, phones } = getSmsRecipients(targetClass);
-      const label = targetClass === 'WOTE' ? 'Wazazi Wote' : `Wazazi wa ${targetClass}`;
-      el.textContent = `${label}: wanafunzi ${matchedStudents.length}, namba za SMS ${phones.length}.`;
-    }
-
+    function updateSmsTargetPreview() { const targetClass = document.getElementById('smsTargetClass')?.value || 'WOTE'; const el = document.getElementById('smsTargetPreview'); if (!el) return; const { matchedStudents, phones } = getSmsRecipients(targetClass); el.textContent = `${targetClass==='WOTE'?'Wazazi Wote':`Wazazi wa ${targetClass}`}: wanafunzi ${matchedStudents.length}, namba za SMS ${phones.length}.`; }
     function sendBroadcastSMS() {
-      const targetClass = document.getElementById('smsTargetClass')?.value || 'WOTE';
-      const title = document.getElementById('smsTitle').value.trim();
-      const body = document.getElementById('smsBody').value.trim();
-      if (!body) return showToast("Andika ujumbe.");
-      const { phones } = getSmsRecipients(targetClass);
-      if (!phones.length) return showToast("Hakuna namba za wazazi kwa chaguo hili.");
-      const msg = title ? `${title}: ${body}` : body;
-      const label = targetClass === 'WOTE' ? `Wazazi Wote (${phones.length})` : `Wazazi - ${targetClass} (${phones.length})`;
-      const smsType = targetClass === 'WOTE' ? "Tangazo (Wote)" : `Tangazo (${targetClass})`;
-      logSMS(smsType, label, msg);
-      const sep = navigator.userAgent.match(/iPhone|iPad|iPod/i) ? '&' : ';';
-      window.open(`sms:${phones.join(sep)}?body=${encodeURIComponent(msg)}`, '_blank');
+      const targetClass = document.getElementById('smsTargetClass')?.value || 'WOTE'; const title = document.getElementById('smsTitle').value.trim(); const body = document.getElementById('smsBody').value.trim();
+      if (!body) return showToast("Andika ujumbe."); const { phones } = getSmsRecipients(targetClass); if (!phones.length) return showToast("Hakuna namba za wazazi.");
+      const msg = title ? `${title}: ${body}` : body; logSMS(targetClass==='WOTE'?"Tangazo (Wote)":`Tangazo (${targetClass})`, `${targetClass} (${phones.length})`, msg);
+      const sep = navigator.userAgent.match(/iPhone|iPad|iPod/i) ? '&' : ';'; window.open(`sms:${phones.join(sep)}?body=${encodeURIComponent(msg)}`, '_blank');
     }
+    function renderSMSHistory() { document.getElementById('smsHistoryTable').innerHTML = db.smsHistory.length ? db.smsHistory.map(h => `<tr><td>${h.date}</td><td><span class="badge badge-gold">${h.type}</span></td><td>${h.recipient}</td><td>${h.message}</td></tr>`).join('') : `<tr><td colspan="4" style="color:var(--muted);">Hakuna SMS.</td></tr>`; }
 
-    function renderSMSHistory() {
-      document.getElementById('smsHistoryTable').innerHTML = db.smsHistory.length ? db.smsHistory.map(h => `<tr><td>${h.date}</td><td><span class="badge badge-gold">${h.type}</span></td><td>${h.recipient}</td><td>${h.message}</td></tr>`).join('') : `<tr><td colspan="4" style="color:var(--muted);">Hakuna SMS.</td></tr>`;
-    }
-
-    // REPORTS
-    document.getElementById('reportForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      db.reports.unshift({ id: Date.now(), date: today, teacher: currentUser.name, studentId: Number(document.getElementById('rStudent').value), amount: Number(document.getElementById('rAmount').value), note: document.getElementById('rNote').value.trim(), status: "Imetumwa" });
-      saveDB(); this.reset(); renderReports(); renderDashboard();
-    });
-
+    document.getElementById('reportForm').addEventListener('submit', function(e) { e.preventDefault(); db.reports.unshift({ id: Date.now(), date: today, teacher: currentUser.name, studentId: Number(document.getElementById('rStudent').value), amount: Number(document.getElementById('rAmount').value), note: document.getElementById('rNote').value.trim(), status: "Imetumwa" }); saveDB(); this.reset(); renderReports(); renderDashboard(); });
     function markReportReceived(id) { const r = db.reports.find(x => x.id === id); if (!r) return; r.status = "Imepokelewa"; saveDB(); renderReports(); renderDashboard(); }
+    function renderReports() { document.getElementById('reportsTable').innerHTML = db.reports.length ? db.reports.map(r => { const s = getStudent(r.studentId); const btn = currentUser && currentUser.role === 'mkuu' && r.status !== 'Imepokelewa' ? ` <button class="btn btn-primary btn-sm" onclick="markReportReceived(${r.id})">Thibitisha</button>` : ''; return `<tr><td>${r.date}</td><td>${r.teacher}</td><td>${s.name}</td><td>${s.className}</td><td><strong>${formatMoney(r.amount)}</strong></td><td>${r.note}</td><td><span class="badge ${r.status==='Imepokelewa'?'badge-green':'badge-gold'}">${r.status}</span>${btn}</td></tr>`; }).join('') : `<tr><td colspan="7" style="color:var(--muted);">Hakuna ripoti.</td></tr>`; }
 
-    function renderReports() {
-      document.getElementById('reportsTable').innerHTML = db.reports.length ? db.reports.map(r => {
-        const s = getStudent(r.studentId);
-        const btn = currentUser && currentUser.role === 'mkuu' && r.status !== 'Imepokelewa' ? ` <button class="btn btn-primary btn-sm" onclick="markReportReceived(${r.id})">Thibitisha</button>` : '';
-        return `<tr><td>${r.date}</td><td>${r.teacher}</td><td>${s.name}</td><td>${s.className}</td><td><strong>${formatMoney(r.amount)}</strong></td><td>${r.note}</td><td><span class="badge ${r.status==='Imepokelewa'?'badge-green':'badge-gold'}">${r.status}</span>${btn}</td></tr>`;
-      }).join('') : `<tr><td colspan="7" style="color:var(--muted);">Hakuna ripoti.</td></tr>`;
-    }
-
-    // DASHBOARD
     function renderDashboard() {
       const totalTeachers = db.users.filter(u => u.role === 'mwalimu').length;
       const totalPaid = db.fees.reduce((sum, f) => sum + Number(f.amount || 0), 0);
       const uniqueParentKeys = new Set(db.students.map(s => normalizeParentKey(s)));
-      const totalOwed = Array.from(uniqueParentKeys).reduce((sum, key) => {
-        const firstStudent = db.students.find(s => normalizeParentKey(s) === key);
-        return sum + (firstStudent ? getStudentFeeStats(firstStudent.id).parentOwed : 0);
-      }, 0);
-      document.getElementById('statsGrid').innerHTML = `
-        <div class="stat-card"><div class="stat-label">Jumla ya Wanafunzi</div><div class="stat-value">${db.students.length}</div></div>
-        <div class="stat-card blue"><div class="stat-label">Idadi ya Walimu</div><div class="stat-value">${totalTeachers}</div></div>
-        <div class="stat-card gold"><div class="stat-label">Jumla ya Ada Iliyolipwa</div><div class="stat-value">${formatMoney(totalPaid)}</div></div>
-        <div class="stat-card red"><div class="stat-label">Jumla ya Madeni ya Wazazi</div><div class="stat-value">${formatMoney(totalOwed)}</div></div>
-      `;
-
+      const totalOwed = Array.from(uniqueParentKeys).reduce((sum, key) => { const firstStudent = db.students.find(s => normalizeParentKey(s) === key); return sum + (firstStudent ? getStudentFeeStats(firstStudent.id).parentOwed : 0); }, 0);
+      document.getElementById('statsGrid').innerHTML = `<div class="stat-card"><div class="stat-label">Jumla ya Wanafunzi</div><div class="stat-value">${db.students.length}</div></div><div class="stat-card blue"><div class="stat-label">Idadi ya Walimu</div><div class="stat-value">${totalTeachers}</div></div><div class="stat-card gold"><div class="stat-label">Jumla ya Ada Iliyolipwa</div><div class="stat-value">${formatMoney(totalPaid)}</div></div><div class="stat-card red"><div class="stat-label">Jumla ya Madeni ya Wazazi</div><div class="stat-value">${formatMoney(totalOwed)}</div></div>`;
       const classCountsGrid = document.getElementById('classCountsGrid');
-      if (classCountsGrid) {
-        classCountsGrid.innerHTML = CLASSES.map((c, idx) => {
-          const count = db.students.filter(s => s.className === c).length;
-          const colorClass = idx % 2 === 0 ? '' : 'blue';
-          return `
-            <div class="stat-card ${colorClass}" style="cursor:pointer;" onclick="openClassFromDashboard('${c}')">
-              <div class="stat-label">${c}</div>
-              <div class="stat-value">${count}</div>
-            </div>
-          `;
-        }).join('');
-      }
-
+      if (classCountsGrid) classCountsGrid.innerHTML = CLASSES.map((c, idx) => `<div class="stat-card ${idx%2===0?'':'blue'}" style="cursor:pointer;" onclick="openClassFromDashboard('${c}')"><div class="stat-label">${c}</div><div class="stat-value">${db.students.filter(s=>s.className===c).length}</div></div>`).join('');
       const cSel = document.getElementById('dashContribType');
-      if (cSel) {
-        const prev = cSel.value || "";
-        const types = getAllContributionTypes();
-        cSel.innerHTML =
-          `<option value="">-- Chagua Aina ya Mchango --</option>` +
-          `<option value="ALL">Aina Zote za Michango</option>` +
-          types.map(t => `<option value="${t.replace(/"/g, '&quot;')}">${t}</option>`).join('');
-        if (prev === "ALL" || types.includes(prev)) cSel.value = prev;
-      }
-
-      updateDashFeeFilter();
-      updateDashContribFilter();
+      if (cSel) { const prev = cSel.value || ""; const types = getAllContributionTypes(); cSel.innerHTML = `<option value="">-- Chagua Aina ya Mchango --</option><option value="ALL">Aina Zote za Michango</option>` + types.map(t => `<option value="${t.replace(/"/g, '&quot;')}">${t}</option>`).join(''); if (prev === "ALL" || types.includes(prev)) cSel.value = prev; }
+      updateDashFeeFilter(); updateDashContribFilter();
     }
 
-    function updateDashFeeFilter() {
-      const sel = document.getElementById('dashFeeMonth');
-      const box = document.getElementById('dashFeeResult');
-      if (!sel || !box) return;
-      const val = sel.value;
-      if (!val) { box.style.display = 'none'; box.textContent = ''; return; }
+    function updateDashFeeFilter() { const sel = document.getElementById('dashFeeMonth'); const box = document.getElementById('dashFeeResult'); if (!sel || !box) return; const val = sel.value; if (!val) { box.style.display = 'none'; return; } const filtered = val === "ALL" ? db.fees : db.fees.filter(f => feeMatchesMonth(f, val)); box.innerHTML = `Ada ya <strong>${val==="ALL"?"Miezi Yote":`Mwezi wa ${MONTH_NAMES[val]}`}</strong>: <strong>${formatMoney(filtered.reduce((s,f)=>s+Number(f.amount||0),0))}</strong>`; box.style.display = 'block'; }
+    function updateDashContribFilter() { const sel = document.getElementById('dashContribType'); const box = document.getElementById('dashContribResult'); if (!sel || !box) return; const val = sel.value; if (!val) { box.style.display = 'none'; return; } const filtered = val === "ALL" ? db.contributions : db.contributions.filter(c => (c.type||'').trim().toLowerCase() === val.toLowerCase()); box.innerHTML = `Aina: <strong>${val==="ALL"?"Aina Zote":val}</strong> — Jumla: <strong>${formatMoney(filtered.reduce((s,c)=>s+Number(c.amount||0),0))}</strong>`; box.style.display = 'block'; }
 
-      const filtered = val === "ALL"
-        ? db.fees
-        : db.fees.filter(f => feeMatchesMonth(f, val));
-      const sum = filtered.reduce((s, f) => s + Number(f.amount || 0), 0);
-      const label = val === "ALL" ? "Miezi Yote (Ada Pekee)" : `Mwezi wa ${MONTH_NAMES[val]}`;
-      box.innerHTML = `Ada ya <strong>${label}</strong>: <strong>${formatMoney(sum)}</strong> (${filtered.length} malipo)`;
-      box.style.display = 'block';
-    }
+    function renderAll() { renderDashboard(); renderTeachers(); renderStudents(); renderClasses(); renderResults(); populateReportSelect(); renderFees(); renderContributions(); renderAttendance(); renderSMSHistory(); renderReports(); }
 
-    function updateDashContribFilter() {
-      const sel = document.getElementById('dashContribType');
-      const box = document.getElementById('dashContribResult');
-      if (!sel || !box) return;
-      const val = sel.value;
-      if (!val) { box.style.display = 'none'; box.textContent = ''; return; }
-
-      const filtered = val === "ALL"
-        ? db.contributions
-        : db.contributions.filter(c => (c.type || '').trim().toLowerCase() === val.toLowerCase());
-      const sum = filtered.reduce((s, c) => s + Number(c.amount || 0), 0);
-      const label = val === "ALL" ? "Aina Zote za Michango" : val;
-      box.innerHTML = `Aina: <strong>${label}</strong> — Jumla: <strong>${formatMoney(sum)}</strong> (${filtered.length} michango)`;
-      box.style.display = 'block';
-    }
-
-    function renderAll() {
-      renderDashboard(); renderTeachers(); renderStudents(); renderClasses(); renderResults(); populateReportSelect(); renderFees(); renderContributions(); renderAttendance(); renderSMSHistory(); renderReports();
-    }
-
-    loadFromSupabase();
-    subscribeRealtime();
+    loadFromSupabase(); subscribeRealtime();
   </script>
 </body>
 </html>
