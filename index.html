@@ -313,6 +313,22 @@
       color: #92400e;
     }
 
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .month-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f9fafb;
+    }
+    .month-box.paid { border-color: #6ee7b7; background: #ecfdf5; }
+    .month-box.owed { border-color: #fca5a5; background: #fef2f2; }
+    .month-box.pre { opacity: 0.65; background: #f3f4f6; }
+
     /* EDIT STUDENT MODAL */
     .modal-backdrop {
       display: none;
@@ -442,6 +458,11 @@
         <!-- 1. DASHIBODI -->
         <section id="sec-dashboard" class="section active">
           <div class="stats-grid" id="statsGrid"></div>
+
+          <div class="card">
+            <h3>Jumla ya Wanafunzi Kila Darasa</h3>
+            <div class="stats-grid" id="classCountsGrid" style="margin-bottom:0;"></div>
+          </div>
 
           <div class="card">
             <h3>Chuja Jumla ya Ada kwa Mwezi &amp; Michango kwa Aina</h3>
@@ -586,7 +607,14 @@
             </form>
           </div>
           <div class="card">
-            <h3>Orodha ya Wanafunzi</h3>
+            <h3>Orodha ya Wanafunzi (A–Z) — Chuja kwa Darasa</h3>
+            <div class="class-tabs" id="studentFilterTabs"></div>
+            <div class="form-grid" style="max-width:420px; margin-bottom:14px;">
+              <div>
+                <label for="studentSearchInput">Tafuta Mwanafunzi au Mzazi</label>
+                <input type="text" id="studentSearchInput" placeholder="Andika jina au simu..." oninput="renderStudents()" />
+              </div>
+            </div>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -612,7 +640,7 @@
         <!-- 4. MADARASA -->
         <section id="sec-classes" class="section">
           <div class="card">
-            <h3>Madarasa ya Madrasat Nnuri</h3>
+            <h3>Madarasa ya Madrasat Nnuri (A–Z)</h3>
             <div class="class-tabs" id="classTabs"></div>
             <div class="table-wrap">
               <table>
@@ -775,6 +803,39 @@
               </div>
               <button type="submit" class="btn btn-primary">Hifadhi Ada</button>
             </form>
+          </div>
+
+          <div class="card">
+            <h3>Rekodi ya Malipo ya Mwaka Husika (Mzazi / Watoto Wake) &amp; Madeni ya Miezi</h3>
+            <div class="form-grid" style="align-items:end;">
+              <div>
+                <label for="ledgerYearSelect">Chagua Mwaka</label>
+                <select id="ledgerYearSelect" onchange="renderYearlyParentLedger()"></select>
+              </div>
+              <div>
+                <label for="ledgerStudentSelect">Chuja Mwanafunzi / Mzazi</label>
+                <select id="ledgerStudentSelect" onchange="renderYearlyParentLedger()"></select>
+              </div>
+              <div>
+                <button type="button" class="btn btn-gold" onclick="sendYearlyLedgerSMS()">🔔 SMS Deni (Miezi &amp; Jumla)</button>
+              </div>
+            </div>
+            <div id="yearlyLedgerSummary" class="filter-result-box filter-result-fee" style="display:block; margin-bottom:12px;"></div>
+            <div class="months-grid" id="yearlyMonthsGrid"></div>
+            <div class="table-wrap" style="margin-top:14px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tarehe</th>
+                    <th>Mwezi</th>
+                    <th>Watoto Waliohusishwa</th>
+                    <th>Mrekodi</th>
+                    <th>Kiasi (TZS)</th>
+                  </tr>
+                </thead>
+                <tbody id="yearlyLedgerPaymentsTable"></tbody>
+              </table>
+            </div>
           </div>
 
           <div class="card">
@@ -1088,10 +1149,14 @@
       "09": "Septemba", "10": "Oktoba", "11": "Novemba", "12": "Desemba"
     };
 
+    const MONTH_CODES = ["01","02","03","04","05","06","07","08","09","10","11","12"];
+
     const SINGLE_CHILD_FEE = 4000;
     const MULTI_CHILD_FEE = 5000;
 
     const today = new Date().toISOString().split('T')[0];
+    const currentYear = today.slice(0, 4);
+    const currentMonthCode = today.slice(5, 7);
     const currentMonth = today.slice(0, 7);
 
     const HEADMASTER_ACCOUNT = {
@@ -1139,8 +1204,17 @@
     let db = normalizeDB(JSON.parse(localStorage.getItem('madrasat_nnuri_db')) || defaultData);
     let currentUser = null;
     let selectedClassTab = CLASSES[0];
+    let selectedStudentFilterClass = "YOTE";
     let cloudSaveTimer = null;
     let manualFeeRateEdited = false;
+
+    function compareNamesAZ(a, b) {
+      return (a.name || '').localeCompare(b.name || '', 'sw', { sensitivity: 'base' });
+    }
+
+    function getSortedStudents() {
+      return [...db.students].sort(compareNamesAZ);
+    }
 
     function normalizeDB(raw) {
       const merged = { ...defaultData, ...(raw || {}) };
@@ -1178,7 +1252,7 @@
 
     function getParentGroup(student) {
       const key = normalizeParentKey(student);
-      return db.students.filter(s => normalizeParentKey(s) === key);
+      return db.students.filter(s => normalizeParentKey(s) === key).sort(compareNamesAZ);
     }
 
     function getParentFeeRate(student) {
@@ -1224,6 +1298,87 @@
 
     function getStudentRegDate(student) {
       return student.regDate || student.date || '-';
+    }
+
+    function getFeeYear(fee) {
+      const m = (fee.date || '').match(/^(\d{4})-/);
+      if (m) return m[1];
+      const ym = (fee.month || '').match(/\b(20\d{2})\b/);
+      return ym ? ym[1] : currentYear;
+    }
+
+    function feeMatchesMonth(fee, monthCode) {
+      const monthName = (MONTH_NAMES[monthCode] || "").toLowerCase();
+      const monthText = (fee.month || "").toLowerCase();
+      const aliases = {
+        "01": ["januari", "january", "jan"],
+        "02": ["februari", "february", "feb"],
+        "03": ["machi", "march", "mar"],
+        "04": ["aprili", "april", "apr"],
+        "05": ["mei", "may"],
+        "06": ["juni", "june", "jun"],
+        "07": ["julai", "july", "jul"],
+        "08": ["agosti", "august", "aug"],
+        "09": ["septemba", "september", "sep", "sept"],
+        "10": ["oktoba", "october", "oct"],
+        "11": ["novemba", "november", "nov"],
+        "12": ["desemba", "december", "dec"]
+      };
+      const terms = aliases[monthCode] || [monthName];
+      if (monthText && terms.some(t => monthText.includes(t))) return true;
+      const dateMonth = (fee.date || "").match(/^\d{4}-(\d{2})-/);
+      return dateMonth ? dateMonth[1] === monthCode : false;
+    }
+
+    function computeYearlyParentLedger(studentId, year) {
+      const student = getStudent(studentId);
+      const group = getParentGroup(student);
+      const groupIds = new Set(group.map(s => Number(s.id)));
+      const rate = getParentFeeRate(student);
+
+      const regDates = group.map(s => getStudentRegDate(s)).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+      const earliestReg = regDates[0] || '';
+      const regYear = earliestReg ? earliestReg.slice(0, 4) : year;
+      const regMonthCode = earliestReg ? earliestReg.slice(5, 7) : '01';
+
+      const yearFees = db.fees.filter(f => {
+        const matchesParent = Array.isArray(f.studentIds) && f.studentIds.length
+          ? f.studentIds.some(id => groupIds.has(Number(id)))
+          : groupIds.has(Number(f.studentId));
+        return matchesParent && getFeeYear(f) === String(year);
+      });
+
+      const months = MONTH_CODES.map(code => {
+        let state = 'pre';
+        if (String(year) > regYear) state = 'active';
+        else if (String(year) === regYear) state = code >= regMonthCode ? 'active' : 'pre';
+
+        const isFutureInCurrentYear = String(year) === currentYear && code > currentMonthCode;
+        if (state === 'active' && isFutureInCurrentYear) state = 'future';
+
+        const paid = yearFees
+          .filter(f => feeMatchesMonth(f, code))
+          .reduce((sum, f) => sum + Number(f.amount || 0), 0);
+
+        const owed = state === 'active' ? Math.max(0, rate - paid) : 0;
+        return { code, name: MONTH_NAMES[code], state, paid, owed };
+      });
+
+      const unpaidMonths = months.filter(m => m.state === 'active' && m.owed > 0);
+      const totalOwedYear = unpaidMonths.reduce((sum, m) => sum + m.owed, 0);
+      const totalPaidYear = yearFees.reduce((sum, f) => sum + Number(f.amount || 0), 0);
+
+      return {
+        student,
+        group,
+        rate,
+        earliestReg: earliestReg || '-',
+        yearFees,
+        months,
+        unpaidMonths,
+        totalPaidYear,
+        totalOwedYear
+      };
     }
 
     function saveFeeTarget() {
@@ -1422,6 +1577,11 @@
       renderAll();
     }
 
+    function openClassFromDashboard(className) {
+      selectedClassTab = className;
+      showSection('classes', 'Madarasa (7)');
+    }
+
     function renderCheckboxGrid(containerId, selectedList, prefix) {
       document.getElementById(containerId).innerHTML = CLASSES.map(c => `
         <label class="check-item">
@@ -1434,6 +1594,7 @@
     function getCheckedValues(prefix) { return Array.from(document.querySelectorAll(`.${prefix}-chk:checked`)).map(el => el.value); }
 
     function populateSelects() {
+      const sortedStudents = getSortedStudents();
       const classOptions = CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
       document.getElementById('sClass').innerHTML = classOptions;
       document.getElementById('resClass').innerHTML = classOptions;
@@ -1474,12 +1635,38 @@
 
       const feeSel = document.getElementById('feeStudent');
       const prevFeeStudent = feeSel.value;
-      const studentOptions = db.students.map(s => `<option value="${s.id}">${s.name} (${s.className})</option>`).join('');
+      const studentOptions = sortedStudents.map(s => `<option value="${s.id}">${s.name} (${s.className})</option>`).join('');
       feeSel.innerHTML = studentOptions;
       if (prevFeeStudent && db.students.some(s => String(s.id) === String(prevFeeStudent))) {
         feeSel.value = prevFeeStudent;
       }
       document.getElementById('rStudent').innerHTML = studentOptions;
+
+      const yearSel = document.getElementById('ledgerYearSelect');
+      if (yearSel) {
+        const years = new Set([currentYear]);
+        db.fees.forEach(f => years.add(getFeeYear(f)));
+        db.students.forEach(s => {
+          const d = getStudentRegDate(s);
+          if (/^\d{4}-/.test(d)) years.add(d.slice(0, 4));
+        });
+        const sortedYears = Array.from(years).sort((a, b) => b.localeCompare(a));
+        const prevYear = yearSel.value || currentYear;
+        yearSel.innerHTML = sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
+        yearSel.value = sortedYears.includes(prevYear) ? prevYear : currentYear;
+      }
+
+      const ledgerStudentSel = document.getElementById('ledgerStudentSelect');
+      if (ledgerStudentSel) {
+        const prevLedgerSt = ledgerStudentSel.value;
+        ledgerStudentSel.innerHTML = sortedStudents.length
+          ? sortedStudents.map(s => `<option value="${s.id}">${s.name} (${s.className}) — ${s.parentName}</option>`).join('')
+          : `<option value="">Hakuna mwanafunzi</option>`;
+        if (prevLedgerSt && db.students.some(s => String(s.id) === String(prevLedgerSt))) {
+          ledgerStudentSel.value = prevLedgerSt;
+        }
+      }
+
       onFeeStudentChange();
       onResultClassChange();
     }
@@ -1611,6 +1798,7 @@
 
       const student = { ...tempStudent, parentFeeRate };
       db.students.push(student);
+      selectedStudentFilterClass = className;
       saveDB();
       document.getElementById('studentForm').reset();
       document.getElementById('sRegDate').value = today;
@@ -1618,7 +1806,7 @@
       syncRegistrationFeeSuggestion();
       populateSelects();
       renderAll();
-      showToast("Mwanafunzi amesajiliwa.");
+      showToast(`Mwanafunzi amesajiliwa na kuwekwa ${className}.`);
       if (sendSmsAfter) sendWelcomeSMS(student);
     }
 
@@ -1678,8 +1866,30 @@
       showToast("Taarifa za mwanafunzi zimehaririwa na kuhifadhiwa.");
     });
 
+    function selectStudentFilterClass(c) {
+      selectedStudentFilterClass = c;
+      renderStudents();
+    }
+
     function renderStudents() {
-      document.getElementById('studentsTable').innerHTML = db.students.map(s => {
+      const tabsEl = document.getElementById('studentFilterTabs');
+      if (tabsEl) {
+        const allTabs = ["YOTE", ...CLASSES];
+        tabsEl.innerHTML = allTabs.map(c =>
+          `<button type="button" class="class-tab ${c === selectedStudentFilterClass ? 'active' : ''}" onclick="selectStudentFilterClass('${c}')">${c === 'YOTE' ? 'Madarasa Yote' : c}</button>`
+        ).join('');
+      }
+      const query = (document.getElementById('studentSearchInput')?.value || '').trim().toLowerCase();
+      const list = getSortedStudents().filter(s => {
+        const matchClass = selectedStudentFilterClass === 'YOTE' || s.className === selectedStudentFilterClass;
+        const matchQuery = !query ||
+          (s.name || '').toLowerCase().includes(query) ||
+          (s.parentName || '').toLowerCase().includes(query) ||
+          (s.parentPhone || '').toLowerCase().includes(query);
+        return matchClass && matchQuery;
+      });
+
+      document.getElementById('studentsTable').innerHTML = list.map(s => {
         const stats = getStudentFeeStats(s.id);
         return `
           <tr>
@@ -1699,7 +1909,7 @@
             </td>
           </tr>
         `;
-      }).join('') || `<tr><td colspan="10" style="color:var(--muted);">Hakuna wanafunzi bado.</td></tr>`;
+      }).join('') || `<tr><td colspan="10" style="color:var(--muted);">Hakuna wanafunzi kwenye chujio hili.</td></tr>`;
     }
 
     // CLASSES
@@ -1708,7 +1918,7 @@
       document.getElementById('classTabs').innerHTML = CLASSES.map(c =>
         `<button class="class-tab ${c === selectedClassTab ? 'active' : ''}" onclick="selectClassTab('${c}')">${c}</button>`
       ).join('');
-      const list = db.students.filter(s => s.className === selectedClassTab);
+      const list = getSortedStudents().filter(s => s.className === selectedClassTab);
       document.getElementById('classStudentsTable').innerHTML = list.length ? list.map(s => {
         const stats = getStudentFeeStats(s.id);
         return `
@@ -1763,7 +1973,7 @@
       document.getElementById('classSubjectsChips').innerHTML = subjects.map(sub =>
         `<span class="chip">${sub} <button type="button" onclick="removeClassSubject('${c}', '${sub.replace(/'/g, "\\'")}')">×</button></span>`
       ).join('');
-      const students = db.students.filter(s => s.className === c);
+      const students = getSortedStudents().filter(s => s.className === c);
       document.getElementById('resStudent').innerHTML = students.length
         ? students.map(s => `<option value="${s.id}">${s.name}</option>`).join('')
         : `<option value="">Hakuna mwanafunzi darasa hili</option>`;
@@ -1844,7 +2054,7 @@
           const total = allSubs.reduce((sum, sub) => sum + Number((r.scores && r.scores[sub]) || 0), 0);
           const avg = allSubs.length ? total / allSubs.length : 0;
           return { ...r, studentName: s.name, total, avg, grade: getGrade(avg) };
-        }).sort((a, b) => b.total - a.total || b.avg - a.avg);
+        }).sort((a, b) => b.total - a.total || b.avg - a.avg || a.studentName.localeCompare(b.studentName, 'sw', { sensitivity: 'base' }));
       const unionSubs = Array.from(new Set([...subjects, ...rows.flatMap(r => Object.keys(r.scores || {}))]));
       document.getElementById('resultsTableHead').innerHTML = `<th>Nafasi</th><th>Mwanafunzi</th><th>Mtihani</th>${unionSubs.map(s => `<th>${s}</th>`).join('')}<th>Jumla</th><th>Wastani</th><th>Grade</th><th class="no-print">SMS Mzazi</th>`;
       document.getElementById('resultsTableBody').innerHTML = rows.length ? rows.map((r, idx) => `
@@ -1866,7 +2076,8 @@
         document.getElementById('reportCardContent').innerHTML = `<p style="color:var(--muted);">Hakuna ripoti.</p>`;
         return;
       }
-      sel.innerHTML = db.results.map(r => `<option value="${r.id}">${getStudent(r.studentId).name} - ${r.className} (${r.exam})</option>`).join('');
+      const sortedResults = [...db.results].sort((a, b) => getStudent(a.studentId).name.localeCompare(getStudent(b.studentId).name, 'sw', { sensitivity: 'base' }));
+      sel.innerHTML = sortedResults.map(r => `<option value="${r.id}">${getStudent(r.studentId).name} - ${r.className} (${r.exam})</option>`).join('');
       renderStudentReportCard();
     }
 
@@ -1881,7 +2092,7 @@
             <h2 style="color:var(--primary-dark);">MADRASAT NNURI - MIPEKO A, MKURANGA</h2>
             <p style="font-weight:700; color:var(--gold); margin-top:4px;">${r.exam}</p>
           </div>
-          <p><strong>Mwanafunzi:</strong> ${s.name} | <strong>Darasa:</strong> ${r.className} | <strong>Mzazi:</strong> ${s.parentName} (${s.parentPhone || '-'})</p>
+          <p><strong>Mwanafunzi:</strong> ${s.name} | <strong>Darasa:</strong> ${s.className} | <strong>Mzazi:</strong> ${s.parentName} (${s.parentPhone || '-'})</p>
           <table style="margin-top:12px;"><thead><tr><th>Somo</th><th>Alama</th><th>Grade</th></tr></thead><tbody>
             ${entries.map(([sub, score]) => `<tr><td>${sub}</td><td>${score}</td><td><strong>${getGrade(Number(score))}</strong></td></tr>`).join('')}
           </tbody></table>
@@ -1991,14 +2202,82 @@
 
     function sendFeeReminderSMS(studentId) {
       const s = getStudent(studentId);
-      const stats = getStudentFeeStats(studentId);
-      const monthInp = (document.getElementById('reminderMonthInput')?.value || '').trim();
-      const monthPart = monthInp ? ` ya ${monthInp}` : '';
-      const kidsText = stats.childrenNames.join(', ');
-      const msg = `Assalam Alaikum ${s.parentName}, ukumbusho wa ada${monthPart} ya watoto wako (${kidsText}) — MADRASAT NNURI (Mipeko A, Mkuranga). Ada ya mzazi: ${formatMoney(stats.parentTarget)}, Aliyolipa: ${formatMoney(stats.parentPaid)}, Deni: ${formatMoney(stats.parentOwed)}. Tafadhali kamilisha malipo.`;
+      const year = document.getElementById('ledgerYearSelect')?.value || currentYear;
+      const ledger = computeYearlyParentLedger(studentId, year);
+      const kidsText = ledger.group.map(g => g.name).join(', ');
+      const unpaidText = ledger.unpaidMonths.length
+        ? ledger.unpaidMonths.map(m => `${m.name} (${formatMoney(m.owed)})`).join(', ')
+        : 'Hakuna mwezi unaodaiwa';
+      const msg = `Assalam Alaikum ${s.parentName}, ukumbusho wa ada ya mwaka ${year} kwa watoto wako (${kidsText}) — MADRASAT NNURI (Mipeko A, Mkuranga). Miezi inayodaiwa: ${unpaidText}. Jumla ya deni: ${formatMoney(ledger.totalOwedYear)}.`;
       logSMS("Deni la Ada (Mzazi)", `${s.parentName} (${s.parentPhone})`, msg);
       openSMSLink(s.parentPhone, msg);
       showToast(`SMS ya deni imeandaliwa kwa mzazi ${s.parentName}.`);
+    }
+
+    function sendYearlyLedgerSMS() {
+      const studentId = Number(document.getElementById('ledgerStudentSelect')?.value || 0);
+      if (!studentId) return showToast("Chagua mwanafunzi / mzazi.");
+      sendFeeReminderSMS(studentId);
+    }
+
+    function renderYearlyParentLedger() {
+      const studentId = Number(document.getElementById('ledgerStudentSelect')?.value || 0);
+      const year = document.getElementById('ledgerYearSelect')?.value || currentYear;
+      const summaryEl = document.getElementById('yearlyLedgerSummary');
+      const monthsEl = document.getElementById('yearlyMonthsGrid');
+      const tableEl = document.getElementById('yearlyLedgerPaymentsTable');
+      if (!studentId || !db.students.length) {
+        if (summaryEl) summaryEl.textContent = "Hakuna rekodi ya mwanafunzi/mzazi kwa mwaka huu.";
+        if (monthsEl) monthsEl.innerHTML = '';
+        if (tableEl) tableEl.innerHTML = '';
+        return;
+      }
+
+      const ledger = computeYearlyParentLedger(studentId, year);
+      const unpaidNames = ledger.unpaidMonths.map(m => m.name).join(', ') || 'Hakuna';
+      if (summaryEl) {
+        summaryEl.innerHTML =
+          `<strong>Mzazi:</strong> ${ledger.student.parentName} (${ledger.student.parentPhone || '-'}) | ` +
+          `<strong>Watoto:</strong> ${ledger.group.map(g => `${g.name} [${g.className}]`).join(', ')} | ` +
+          `<strong>Usajili wa Kwanza:</strong> ${ledger.earliestReg} | ` +
+          `<strong>Ada/Mwezi:</strong> ${formatMoney(ledger.rate)} | ` +
+          `<strong>Imelipwa (${year}):</strong> ${formatMoney(ledger.totalPaidYear)} | ` +
+          `<strong>Miezi Inayodaiwa:</strong> ${unpaidNames} | ` +
+          `<strong>Jumla ya Deni (${year}):</strong> <strong>${formatMoney(ledger.totalOwedYear)}</strong>`;
+      }
+
+      if (monthsEl) {
+        monthsEl.innerHTML = ledger.months.map(m => {
+          let cls = 'pre', badge = 'Kabla ya Usajili', detail = '-';
+          if (m.state === 'active') {
+            if (m.owed > 0) {
+              cls = 'owed'; badge = 'Anadaiwa'; detail = `Amelipa ${formatMoney(m.paid)} | Deni ${formatMoney(m.owed)}`;
+            } else {
+              cls = 'paid'; badge = 'Amelipa'; detail = `Amelipa ${formatMoney(m.paid)}`;
+            }
+          } else if (m.state === 'future') {
+            badge = 'Bado'; detail = m.paid > 0 ? `Amelipa ${formatMoney(m.paid)}` : 'Haujafika';
+          }
+          return `
+            <div class="month-box ${cls}">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>${m.name}</strong>
+                <span class="badge ${m.state==='active'&&m.owed>0?'badge-red':m.state==='active'?'badge-green':'badge-blue'}">${badge}</span>
+              </div>
+              <div style="font-size:12px; margin-top:6px; color:var(--text);">${detail}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (tableEl) {
+        tableEl.innerHTML = ledger.yearFees.length ? ledger.yearFees.map(f => {
+          const kids = (Array.isArray(f.studentIds) && f.studentIds.length)
+            ? f.studentIds.map(id => getStudent(id).name).join(', ')
+            : getStudent(f.studentId).name;
+          return `<tr><td>${f.date}</td><td>${f.month}</td><td>${kids}</td><td>${f.recordedBy || '-'}</td><td><strong>${formatMoney(f.amount)}</strong></td></tr>`;
+        }).join('') : `<tr><td colspan="5" style="color:var(--muted);">Hakuna malipo yaliyorekodiwa mwaka ${year}.</td></tr>`;
+      }
     }
 
     function renderFeeReminders() {
@@ -2008,7 +2287,8 @@
       }
       const body = document.getElementById('feeRemindersTable');
       if (!body) return;
-      body.innerHTML = db.students.length ? db.students.map(s => {
+      const sortedStudents = getSortedStudents();
+      body.innerHTML = sortedStudents.length ? sortedStudents.map(s => {
         const stats = getStudentFeeStats(s.id);
         return `
           <tr>
@@ -2026,6 +2306,7 @@
 
     function renderFees() {
       renderFeeReminders();
+      renderYearlyParentLedger();
       document.getElementById('feesTable').innerHTML = db.fees.length ? db.fees.map(f => {
         const s = getStudent(f.studentId);
         const kidsText = (Array.isArray(f.studentIds) && f.studentIds.length > 1)
@@ -2106,7 +2387,7 @@
       const date = document.getElementById('attDate').value || today;
       const cFilter = document.getElementById('attClass').value || 'YOTE';
       const dayAtt = db.attendance[date] || {};
-      const list = db.students.filter(s => cFilter === 'YOTE' || s.className === cFilter);
+      const list = getSortedStudents().filter(s => cFilter === 'YOTE' || s.className === cFilter);
       document.getElementById('attendanceTable').innerHTML = list.length ? list.map(s => {
         const st = dayAtt[s.id] || "Haijarekodiwa";
         const cls = st === "Yupo" ? "badge-green" : st === "Hayupo" ? "badge-red" : "badge-gold";
@@ -2184,6 +2465,20 @@
         <div class="stat-card red"><div class="stat-label">Jumla ya Madeni ya Wazazi</div><div class="stat-value">${formatMoney(totalOwed)}</div></div>
       `;
 
+      const classCountsGrid = document.getElementById('classCountsGrid');
+      if (classCountsGrid) {
+        classCountsGrid.innerHTML = CLASSES.map((c, idx) => {
+          const count = db.students.filter(s => s.className === c).length;
+          const colorClass = idx % 2 === 0 ? '' : 'blue';
+          return `
+            <div class="stat-card ${colorClass}" style="cursor:pointer;" onclick="openClassFromDashboard('${c}')">
+              <div class="stat-label">${c}</div>
+              <div class="stat-value">${count}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
       const cSel = document.getElementById('dashContribType');
       if (cSel) {
         const prev = cSel.value || "";
@@ -2197,29 +2492,6 @@
 
       updateDashFeeFilter();
       updateDashContribFilter();
-    }
-
-    function feeMatchesMonth(fee, monthCode) {
-      const monthName = (MONTH_NAMES[monthCode] || "").toLowerCase();
-      const monthText = (fee.month || "").toLowerCase();
-      const aliases = {
-        "01": ["januari", "january", "jan"],
-        "02": ["februari", "february", "feb"],
-        "03": ["machi", "march", "mar"],
-        "04": ["aprili", "april", "apr"],
-        "05": ["mei", "may"],
-        "06": ["juni", "june", "jun"],
-        "07": ["julai", "july", "jul"],
-        "08": ["agosti", "august", "aug"],
-        "09": ["septemba", "september", "sep", "sept"],
-        "10": ["oktoba", "october", "oct"],
-        "11": ["novemba", "november", "nov"],
-        "12": ["desemba", "december", "dec"]
-      };
-      const terms = aliases[monthCode] || [monthName];
-      if (monthText && terms.some(t => monthText.includes(t))) return true;
-      const dateMonth = (fee.date || "").match(/^\d{4}-(\d{2})-/);
-      return dateMonth ? dateMonth[1] === monthCode : false;
     }
 
     function updateDashFeeFilter() {
