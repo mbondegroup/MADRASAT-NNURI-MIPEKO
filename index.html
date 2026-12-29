@@ -204,7 +204,7 @@
     .card h3 { margin-bottom: 14px; color: var(--primary-dark); font-size: 17px; }
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 14px;
       margin-bottom: 14px;
     }
@@ -281,6 +281,43 @@
       border: 1px solid var(--border);
     }
 
+    /* ATTENDANCE SPLIT GRID */
+    .att-split-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .att-group-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+    }
+    .att-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+    .att-group-head.present { border-bottom-color: #10b981; }
+    .att-group-head.absent { border-bottom-color: #dc2626; }
+    .att-group-head.sick { border-bottom-color: #d97706; }
+    .att-group-head.permission { border-bottom-color: #2563eb; }
+    .att-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 6px;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .att-item:last-child { border-bottom: none; }
+
     /* PRINT & MADRASA LOGO HEADER */
     .madrasa-header-banner {
       display: none;
@@ -317,7 +354,7 @@
       margin-bottom: 12px;
     }
     .grade-legend { font-size: 12px; color: var(--muted); margin-top: 10px; }
-    .report-card-box { border: 2px solid var(--primary); border-radius: 12px; padding: 18px; background: #fff; margin-top: 14px; }
+    .report-card-box { border: 2px solid var(--primary); border-radius: 12px; padding: 18px; background: #fff; margin-top: 14px; page-break-inside: avoid; }
     .remarks-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -698,8 +735,26 @@
               <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center; margin-bottom:14px;">
                 <h3>3. Matokeo &amp; Nafasi — <span id="tableResultClassLabel" style="color:var(--gold);">TAMHIDI</span></h3>
                 <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                  <select id="resFilterExam" onchange="renderResults()" style="width:280px;">
+                  <select id="resFilterExam" onchange="renderResults()" style="width:230px;">
                     <option value="YOTE">Mitihani Yote Iliyohifadhiwa</option>
+                  </select>
+                  <select id="resFilterYear" onchange="renderResults()" style="width:120px;">
+                    <option value="YOTE">Mwaka Wote</option>
+                  </select>
+                  <select id="resFilterMonth" onchange="renderResults()" style="width:135px;">
+                    <option value="YOTE">Mwezi Wote</option>
+                    <option value="01">Januari</option>
+                    <option value="02">Februari</option>
+                    <option value="03">Machi</option>
+                    <option value="04">Aprili</option>
+                    <option value="05">Mei</option>
+                    <option value="06">Juni</option>
+                    <option value="07">Julai</option>
+                    <option value="08">Agosti</option>
+                    <option value="09">Septemba</option>
+                    <option value="10">Oktoba</option>
+                    <option value="11">Novemba</option>
+                    <option value="12">Desemba</option>
                   </select>
                   <button type="button" class="btn btn-info btn-sm" onclick="printResults()">🖨️ Print Matokeo</button>
                 </div>
@@ -718,13 +773,47 @@
 
           <div id="resultsReportView" style="display:none;">
             <div class="card no-print">
-              <h3>Ripoti ya Matokeo ya Mwanafunzi Mmoja Mmoja</h3>
+              <h3>Ripoti ya Matokeo ya Wanafunzi (Chuja Darasa, Mwaka &amp; Mwezi)</h3>
               <div class="form-grid" style="align-items:end;">
-                <div><label>Chagua Mtihani / Rekodi</label><select id="reportResultSelect" onchange="renderStudentReportCard()"></select></div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-gold" onclick="sendSelectedReportSMS()">📱 SMS Mzazi</button>
-                  <button type="button" class="btn btn-info" onclick="printStudentReport()">🖨️ Print Report</button>
+                <div>
+                  <label for="reportClassFilter">Darasa</label>
+                  <select id="reportClassFilter" onchange="onReportFiltersChange()">
+                    <option value="YOTE">Madarasa Yote</option>
+                  </select>
                 </div>
+                <div>
+                  <label for="reportYearFilter">Mwaka</label>
+                  <select id="reportYearFilter" onchange="onReportFiltersChange()">
+                    <option value="YOTE">Miaka Yote</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="reportMonthFilter">Mwezi</label>
+                  <select id="reportMonthFilter" onchange="onReportFiltersChange()">
+                    <option value="YOTE">Miezi Yote</option>
+                    <option value="01">Januari</option>
+                    <option value="02">Februari</option>
+                    <option value="03">Machi</option>
+                    <option value="04">Aprili</option>
+                    <option value="05">Mei</option>
+                    <option value="06">Juni</option>
+                    <option value="07">Julai</option>
+                    <option value="08">Agosti</option>
+                    <option value="09">Septemba</option>
+                    <option value="10">Oktoba</option>
+                    <option value="11">Novemba</option>
+                    <option value="12">Desemba</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="reportResultSelect">Chagua Mwanafunzi / Rekodi</label>
+                  <select id="reportResultSelect" onchange="renderStudentReportCard()"></select>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-gold" onclick="sendSelectedReportSMS()">📱 SMS Mzazi</button>
+                <button type="button" class="btn btn-info" onclick="printStudentReport()">🖨️ Print Report Hii</button>
+                <button type="button" class="btn btn-primary" onclick="printFilteredReports()">🖨️ Print Report Zote (Chujio)</button>
               </div>
             </div>
             <div class="card" id="reportPrintCard">
@@ -834,16 +923,63 @@
         <!-- 8. MAHUDHURIO -->
         <section id="sec-attendance" class="section">
           <div class="card">
-            <h3>Mahudhurio ya Wanafunzi</h3>
-            <div class="form-grid" style="max-width:560px;">
-              <div><label>Tarehe</label><input type="date" id="attDate" onchange="renderAttendance()" /></div>
-              <div><label>Chagua Darasa Unalosimamia</label><select id="attClass" onchange="renderAttendance()"></select></div>
+            <h3>Mahudhurio ya Wanafunzi (Asubuhi / Jioni)</h3>
+            <div class="form-grid" style="max-width:760px;">
+              <div><label for="attDate">Tarehe</label><input type="date" id="attDate" onchange="renderAttendance()" /></div>
+              <div>
+                <label for="attSession">Kipindi</label>
+                <select id="attSession" onchange="renderAttendance()">
+                  <option value="Asubuhi">Asubuhi</option>
+                  <option value="Jioni">Jioni</option>
+                </select>
+              </div>
+              <div><label for="attClass">Chagua Darasa Unalosimamia</label><select id="attClass" onchange="renderAttendance()"></select></div>
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Mwanafunzi</th><th>Darasa</th><th>Mzazi</th><th>Hali ya Leo</th><th>Weka Mahudhurio</th><th>Taarifa ya Utoro</th></tr></thead>
+                <thead><tr><th>Mwanafunzi</th><th>Hali ya Sasa</th><th>Weka Mahudhurio</th></tr></thead>
                 <tbody id="attendanceTable"></tbody>
               </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Mgawanyo wa Mahudhurio — <span id="attSummaryTitle" style="color:var(--gold);"></span></h3>
+            <div class="att-split-grid">
+              <div class="att-group-card">
+                <div class="att-group-head present">
+                  <strong>Waliopo</strong>
+                  <span class="badge badge-green" id="attCountPresent">0</span>
+                </div>
+                <div id="attListPresent"></div>
+              </div>
+
+              <div class="att-group-card">
+                <div class="att-group-head absent">
+                  <strong>Watoro wa Siku</strong>
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <span class="badge badge-red" id="attCountAbsent">0</span>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="sendAbsentBatchSMS()">📱 SMS Watoro Wote</button>
+                  </div>
+                </div>
+                <div id="attListAbsent"></div>
+              </div>
+
+              <div class="att-group-card">
+                <div class="att-group-head sick">
+                  <strong>Wagonjwa</strong>
+                  <span class="badge badge-gold" id="attCountSick">0</span>
+                </div>
+                <div id="attListSick"></div>
+              </div>
+
+              <div class="att-group-card">
+                <div class="att-group-head permission">
+                  <strong>Wenye Ruhusa</strong>
+                  <span class="badge badge-blue" id="attCountPermission">0</span>
+                </div>
+                <div id="attListPermission"></div>
+              </div>
             </div>
           </div>
         </section>
@@ -948,10 +1084,41 @@
             </select>
           </div>
           <div id="editResultExamCustomWrap" style="display:none;"><label for="editResultExamCustom">Andika Jina la Mtihani</label><input type="text" id="editResultExamCustom" /></div>
+          <div><label for="editResultExamMonth">Mwezi / Mwaka</label><input type="month" id="editResultExamMonth" /></div>
         </div>
         <div class="marks-grid" id="editResultMarksGrid"></div>
         <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
           <button type="button" class="btn btn-danger" onclick="closeEditResultModal()">Ghairi</button>
+          <button type="submit" class="btn btn-primary">Hifadhi Mabadiliko</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT ATTENDANCE MODAL -->
+  <div id="editAttendanceModal" class="modal-backdrop" onclick="if(event.target===this) closeEditAttendanceModal()">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 style="color:var(--primary-dark); margin:0;">Hariri Mahudhurio</h3>
+        <button type="button" class="modal-close" onclick="closeEditAttendanceModal()">×</button>
+      </div>
+      <form id="editAttendanceForm">
+        <input type="hidden" id="editAttStudentId" />
+        <div class="form-group">
+          <label>Mwanafunzi</label>
+          <input type="text" id="editAttStudentName" readonly style="background:#f3f4f6;" />
+        </div>
+        <div class="form-group">
+          <label for="editAttStatus">Chagua Hali Sahihi</label>
+          <select id="editAttStatus">
+            <option value="Yupo">Yupo (Aliyepata / Aliyepo)</option>
+            <option value="Hayupo">Hayupo (Mtoro)</option>
+            <option value="Mgonjwa">Mgonjwa</option>
+            <option value="Ruhusa">Ruhusa</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn btn-danger" onclick="closeEditAttendanceModal()">Ghairi</button>
           <button type="submit" class="btn btn-primary">Hifadhi Mabadiliko</button>
         </div>
       </form>
@@ -1011,6 +1178,16 @@
     function compareNamesAZ(a, b) { return (a.name || '').localeCompare(b.name || '', 'sw', { sensitivity: 'base' }); }
     function getSortedStudents() { return [...db.students].sort(compareNamesAZ); }
 
+    function parseYearMonthFromExam(examStr) {
+      const s = (examStr || '').toLowerCase();
+      const ym = s.match(/\b(20\d{2})\b/);
+      let monthCode = '';
+      for (const code of MONTH_CODES) {
+        if (s.includes(MONTH_NAMES[code].toLowerCase())) { monthCode = code; break; }
+      }
+      return { year: ym ? ym[1] : currentYear, month: monthCode };
+    }
+
     function normalizeDB(raw) {
       const merged = { ...defaultData, ...(raw || {}) };
       merged.feeTarget = Number(merged.feeTarget ?? SINGLE_CHILD_FEE);
@@ -1020,6 +1197,19 @@
       if (headIdx >= 0) merged.users[headIdx] = { ...merged.users[headIdx], email: HEADMASTER_ACCOUNT.email, pass: HEADMASTER_ACCOUNT.pass, role: 'mkuu', teachingClasses: [...CLASSES], supervisedClasses: [...CLASSES] };
       else merged.users.unshift(HEADMASTER_ACCOUNT);
       merged.users = merged.users.map(u => ({ ...u, teachingClasses: u.teachingClasses || [...CLASSES], supervisedClasses: u.supervisedClasses || [...CLASSES] }));
+
+      // Preserve existing results & ensure examYear / examMonth exist without losing old data
+      merged.results = (Array.isArray(merged.results) ? merged.results : []).map(r => {
+        const parsed = parseYearMonthFromExam(r.exam);
+        return {
+          ...r,
+          examYear: r.examYear || parsed.year,
+          examMonth: r.examMonth || parsed.month
+        };
+      });
+
+      // Preserve existing attendance structure
+      if (!merged.attendance || typeof merged.attendance !== 'object') merged.attendance = {};
       return merged;
     }
 
@@ -1137,6 +1327,13 @@
       document.getElementById('editStudentClass').innerHTML = classOptions;
       renderCheckboxGrid('tClassesGrid', [CLASSES[0]], 'tcls');
 
+      const repClassSel = document.getElementById('reportClassFilter');
+      if (repClassSel) {
+        const prevRepClass = repClassSel.value || 'YOTE';
+        repClassSel.innerHTML = `<option value="YOTE">Madarasa Yote</option>` + classOptions;
+        repClassSel.value = prevRepClass;
+      }
+
       const smsTargetSel = document.getElementById('smsTargetClass');
       if (smsTargetSel) { const prev = smsTargetSel.value || 'WOTE'; smsTargetSel.innerHTML = `<option value="WOTE">Wazazi Wote</option>` + CLASSES.map(c => `<option value="${c}">Wazazi wa ${c}</option>`).join(''); smsTargetSel.value = prev; updateSmsTargetPreview(); }
       const cTypeSel = document.getElementById('cType');
@@ -1241,32 +1438,32 @@
 
     function syncExamFilterOptions(className) {
       const sel = document.getElementById('resFilterExam');
-      if (!sel) return;
-      const prev = sel.value || 'YOTE';
-      const savedExams = db.results
-        .filter(r => r.className === className)
-        .map(r => (r.exam || '').trim())
-        .filter(Boolean);
-      const uniqueExams = Array.from(new Set([...EXAM_TYPES, ...savedExams]));
+      const yearSel = document.getElementById('resFilterYear');
+      if (!sel || !yearSel) return;
+      const prevExam = sel.value || 'YOTE';
+      const prevYear = yearSel.value || 'YOTE';
+
+      const classResults = db.results.filter(r => r.className === className);
+      const savedExams = Array.from(new Set(classResults.map(r => (r.exam || '').trim()).filter(Boolean)));
       sel.innerHTML = `<option value="YOTE">Mitihani Yote Iliyohifadhiwa</option>` +
-        uniqueExams.map(ex => `<option value="${ex.replace(/"/g, '&quot;')}">${ex}</option>`).join('');
-      if (prev === 'YOTE' || uniqueExams.includes(prev)) {
-        sel.value = prev;
-      } else if (savedExams.length) {
-        sel.value = savedExams[0];
-      } else {
-        sel.value = 'YOTE';
-      }
+        savedExams.map(ex => `<option value="${ex.replace(/"/g, '&quot;')}">${ex}</option>`).join('');
+      sel.value = (prevExam === 'YOTE' || savedExams.includes(prevExam)) ? prevExam : 'YOTE';
+
+      const years = Array.from(new Set(classResults.map(r => r.examYear || parseYearMonthFromExam(r.exam).year).filter(Boolean))).sort((a,b) => b.localeCompare(a));
+      yearSel.innerHTML = `<option value="YOTE">Mwaka Wote</option>` + years.map(y => `<option value="${y}">${y}</option>`).join('');
+      yearSel.value = (prevYear === 'YOTE' || years.includes(prevYear)) ? prevYear : 'YOTE';
     }
 
     document.getElementById('resultForm').addEventListener('submit', function(e) {
       e.preventDefault(); const c = document.getElementById('resClass').value; const studentId = Number(document.getElementById('resStudent').value); const exam = getSelectedExamLabel();
       if (!exam || !studentId) return showToast("Chagua mtihani na mwanafunzi.");
+      const ym = document.getElementById('resExamMonth').value || currentMonth;
+      const [examYear, examMonth] = ym.split('-');
       const scores = {}; document.querySelectorAll('.subject-score-input').forEach(inp => { scores[inp.dataset.subject] = Number(inp.value || 0); });
       const extraSub = document.getElementById('resExtraSubject').value.trim(); const extraScore = document.getElementById('resExtraScore').value;
       if (extraSub && extraScore !== '') { scores[extraSub] = Number(extraScore); const list = getClassSubjects(c); if (!list.some(x=>x.toLowerCase()===extraSub.toLowerCase())) list.push(extraSub); }
       const idx = db.results.findIndex(r => r.className === c && Number(r.studentId) === studentId && r.exam.toLowerCase() === exam.toLowerCase());
-      const rec = { id: idx >= 0 ? db.results[idx].id : Date.now(), className: c, studentId, exam, scores };
+      const rec = { id: idx >= 0 ? db.results[idx].id : Date.now(), className: c, studentId, exam, examYear: examYear || currentYear, examMonth: examMonth || '', scores };
       if (idx >= 0) db.results[idx] = rec; else db.results.unshift(rec);
       saveDB(); document.getElementById('resExtraSubject').value = ''; document.getElementById('resExtraScore').value = ''; document.getElementById('resExamCustom').value = '';
       onResultClassChange();
@@ -1280,6 +1477,10 @@
       document.getElementById('editResultId').value = r.id; document.getElementById('editResultStudentName').value = getStudent(r.studentId).name; document.getElementById('editResultClassName').value = r.className;
       const matched = EXAM_TYPES.find(t => (r.exam || '').startsWith(t));
       document.getElementById('editResultExamType').value = matched || 'CUSTOM'; document.getElementById('editResultExamCustom').value = r.exam || '';
+      const parsed = parseYearMonthFromExam(r.exam);
+      const y = r.examYear || parsed.year || currentYear;
+      const m = r.examMonth || parsed.month || currentMonthCode;
+      document.getElementById('editResultExamMonth').value = `${y}-${m}`;
       toggleEditCustomExamInput();
       document.getElementById('editResultMarksGrid').innerHTML = allSubs.map(sub => `<div><label>${sub} (0–100)</label><input type="number" class="edit-result-score" data-subject="${sub.replace(/"/g,'&quot;')}" min="0" max="100" value="${(r.scores&&r.scores[sub]!==undefined)?r.scores[sub]:0}" required /></div>`).join('');
       document.getElementById('editResultModal').classList.add('open');
@@ -1289,6 +1490,8 @@
       e.preventDefault(); const r = db.results.find(x => Number(x.id) === Number(document.getElementById('editResultId').value)); if (!r) return;
       const t = document.getElementById('editResultExamType').value; const cv = document.getElementById('editResultExamCustom').value.trim();
       r.exam = t === 'CUSTOM' ? (cv || r.exam) : (cv || t);
+      const ym = document.getElementById('editResultExamMonth').value;
+      if (ym && /^\d{4}-\d{2}$/.test(ym)) { const [y,m] = ym.split('-'); r.examYear = y; r.examMonth = m; }
       const updated = {}; document.querySelectorAll('.edit-result-score').forEach(inp => { updated[inp.dataset.subject] = Number(inp.value || 0); });
       r.scores = updated; saveDB(); closeEditResultModal(); syncExamFilterOptions(r.className); renderResults(); populateReportSelect(); showToast("Imehaririwa.");
     });
@@ -1318,14 +1521,11 @@
     function printResults() {
       const c = document.getElementById('resClass').value;
       const selectedFilter = document.getElementById('resFilterExam').value || 'YOTE';
-      const classRows = db.results.filter(r => r.className === c);
-      const matching = selectedFilter === 'YOTE' ? classRows : classRows.filter(r => (r.exam || '') === selectedFilter);
-      const uniqueExams = Array.from(new Set(matching.map(r => r.exam).filter(Boolean)));
-      const examHeading = selectedFilter !== 'YOTE'
-        ? selectedFilter
-        : (uniqueExams.length === 1 ? uniqueExams[0] : (uniqueExams[0] || "MITIHANI YOTE"));
-      const ym = document.getElementById('resExamMonth')?.value || currentMonth; const [y,m] = ym.split('-');
-      document.getElementById('printExamBanner').textContent = `★ ☾ ${examHeading} — ${MONTH_NAMES[m]||ym} ${y||''} ★ ☾`;
+      const yFilter = document.getElementById('resFilterYear').value || 'YOTE';
+      const mFilter = document.getElementById('resFilterMonth').value || 'YOTE';
+      const examHeading = selectedFilter !== 'YOTE' ? selectedFilter : "MITIHANI YOTE";
+      const periodText = [yFilter !== 'YOTE' ? yFilter : '', mFilter !== 'YOTE' ? MONTH_NAMES[mFilter] : ''].filter(Boolean).join(' ') || today;
+      document.getElementById('printExamBanner').textContent = `★ ☾ ${examHeading} — ${periodText} ★ ☾`;
       document.getElementById('printMeta').textContent = `Darasa: ${c} | Tarehe: ${today}`;
       document.body.classList.add('printing-results'); window.print(); document.body.classList.remove('printing-results');
     }
@@ -1334,19 +1534,65 @@
       const c = document.getElementById('resClass').value || CLASSES[0];
       syncExamFilterOptions(c);
       const filter = document.getElementById('resFilterExam').value || 'YOTE';
+      const yearFilter = document.getElementById('resFilterYear').value || 'YOTE';
+      const monthFilter = document.getElementById('resFilterMonth').value || 'YOTE';
       const subjects = getClassSubjects(c);
-      const rows = db.results.filter(r => r.className === c && (filter === 'YOTE' || (r.exam || '') === filter))
+      const rows = db.results.filter(r => {
+        if (r.className !== c) return false;
+        if (filter !== 'YOTE' && (r.exam || '') !== filter) return false;
+        const parsed = parseYearMonthFromExam(r.exam);
+        const ry = r.examYear || parsed.year;
+        const rm = r.examMonth || parsed.month;
+        if (yearFilter !== 'YOTE' && ry !== yearFilter) return false;
+        if (monthFilter !== 'YOTE' && rm !== monthFilter) return false;
+        return true;
+      })
         .map(r => { const s = getStudent(r.studentId); const total = subjects.reduce((sum,sub)=>sum+Number((r.scores&&r.scores[sub])||0),0); const avg = subjects.length ? total/subjects.length : 0; return { ...r, studentName: s.name, total, avg, grade: getGrade(avg) }; })
         .sort((a,b) => b.total - a.total || b.avg - a.avg || a.studentName.localeCompare(b.studentName,'sw',{sensitivity:'base'}));
-      document.getElementById('resultsTableHead').innerHTML = `<th>Nafasi</th><th>Mwanafunzi</th><th>Mtihani</th>${subjects.map(s=>`<th>${s}</th>`).join('')}<th>Jumla</th><th>Wastani</th><th>Grade</th><th class="no-print">Vitendo</th>`;
-      document.getElementById('resultsTableBody').innerHTML = rows.length ? rows.map((r,idx)=>`<tr><td><span class="badge ${idx===0?'badge-gold':'badge-blue'}">${idx+1}</span></td><td><strong>${r.studentName}</strong></td><td>${r.exam}</td>${subjects.map(sub=>{const sc=Number((r.scores&&r.scores[sub])||0);return `<td><strong>${sc}</strong> <span class="badge badge-green">${getGrade(sc)}</span></td>`;}).join('')}<td><strong>${r.total}</strong></td><td>${r.avg.toFixed(1)}</td><td><span class="badge badge-gold">${r.grade}</span></td><td class="no-print" style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" onclick="openEditResultModal(${r.id})">Hariri</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteResult(${r.id})">Futa</button><button type="button" class="btn btn-gold btn-sm" onclick="sendResultSMS(${r.id})">📱 SMS</button></td></tr>`).join('') : `<tr><td colspan="${subjects.length+7}" style="color:var(--muted);">Hakuna matokeo.</td></tr>`;
+
+      // Jina la mtihani limeondolewa baada ya jina la mwanafunzi; Nafasi imekaa baada ya Grade
+      document.getElementById('resultsTableHead').innerHTML = `<th>Mwanafunzi</th>${subjects.map(s=>`<th>${s}</th>`).join('')}<th>Jumla</th><th>Wastani</th><th>Grade</th><th>Nafasi</th><th class="no-print">Vitendo</th>`;
+      document.getElementById('resultsTableBody').innerHTML = rows.length ? rows.map((r,idx)=>`<tr><td><strong>${r.studentName}</strong></td>${subjects.map(sub=>{const sc=Number((r.scores&&r.scores[sub])||0);return `<td><strong>${sc}</strong> <span class="badge badge-green">${getGrade(sc)}</span></td>`;}).join('')}<td><strong>${r.total}</strong></td><td>${r.avg.toFixed(1)}</td><td><span class="badge badge-gold">${r.grade}</span></td><td><span class="badge ${idx===0?'badge-gold':'badge-blue'}">${idx+1}</span></td><td class="no-print" style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" onclick="openEditResultModal(${r.id})">Hariri</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteResult(${r.id})">Futa</button><button type="button" class="btn btn-gold btn-sm" onclick="sendResultSMS(${r.id})">📱 SMS</button></td></tr>`).join('') : `<tr><td colspan="${subjects.length+6}" style="color:var(--muted);">Hakuna matokeo yanayolingana na chujio.</td></tr>`;
     }
 
-    function populateReportSelect() {
+    function getFilteredReportResults() {
+      const cf = document.getElementById('reportClassFilter')?.value || 'YOTE';
+      const yf = document.getElementById('reportYearFilter')?.value || 'YOTE';
+      const mf = document.getElementById('reportMonthFilter')?.value || 'YOTE';
+      return db.results.filter(r => {
+        if (cf !== 'YOTE' && r.className !== cf) return false;
+        const parsed = parseYearMonthFromExam(r.exam);
+        const ry = r.examYear || parsed.year;
+        const rm = r.examMonth || parsed.month;
+        if (yf !== 'YOTE' && ry !== yf) return false;
+        if (mf !== 'YOTE' && rm !== mf) return false;
+        return true;
+      }).sort((a,b) => getStudent(a.studentId).name.localeCompare(getStudent(b.studentId).name,'sw',{sensitivity:'base'}));
+    }
+
+    function onReportFiltersChange() {
+      populateReportSelect(true);
+    }
+
+    function populateReportSelect(keepCurrent) {
+      const yearSel = document.getElementById('reportYearFilter');
+      if (yearSel) {
+        const prevY = yearSel.value || 'YOTE';
+        const years = Array.from(new Set(db.results.map(r => r.examYear || parseYearMonthFromExam(r.exam).year).filter(Boolean))).sort((a,b)=>b.localeCompare(a));
+        yearSel.innerHTML = `<option value="YOTE">Miaka Yote</option>` + years.map(y => `<option value="${y}">${y}</option>`).join('');
+        yearSel.value = (prevY === 'YOTE' || years.includes(prevY)) ? prevY : 'YOTE';
+      }
+
       const sel = document.getElementById('reportResultSelect');
-      if (!db.results.length) { sel.innerHTML = `<option value="">Hakuna</option>`; document.getElementById('reportCardContent').innerHTML = `<p style="color:var(--muted);">Hakuna ripoti.</p>`; return; }
-      const sorted = [...db.results].sort((a,b) => getStudent(a.studentId).name.localeCompare(getStudent(b.studentId).name,'sw',{sensitivity:'base'}));
-      sel.innerHTML = sorted.map(r => `<option value="${r.id}">${getStudent(r.studentId).name} - ${r.className} (${r.exam})</option>`).join('');
+      const filtered = getFilteredReportResults();
+      if (!filtered.length) {
+        sel.innerHTML = `<option value="">Hakuna ripoti</option>`;
+        document.getElementById('reportCardContent').innerHTML = `<p style="color:var(--muted);">Hakuna ripoti zinazolingana na chujio ulilochagua.</p>`;
+        return;
+      }
+      const prevId = keepCurrent ? sel.value : '';
+      sel.innerHTML = filtered.map(r => `<option value="${r.id}">${getStudent(r.studentId).name} - ${r.className} (${r.exam})</option>`).join('');
+      if (prevId && filtered.some(r => String(r.id) === String(prevId))) sel.value = prevId;
       renderStudentReportCard();
     }
 
@@ -1358,11 +1604,10 @@
     }
     function saveReportTeacherRemark(id) { const r = db.results.find(x => Number(x.id) === Number(id)); if (!r) return; r.teacherRemark = (document.getElementById('teacherRemarkInput')?.value || '').trim(); saveDB(); showToast("Maoni ya mwalimu yamehifadhiwa."); }
 
-    function renderStudentReportCard() {
-      const info = computeResultSummary(Number(document.getElementById('reportResultSelect').value)); if (!info) return;
+    function buildReportCardHTML(info, editableRemark) {
       const { record: r, student: s, allSubs, total, avg, grade, position, outOf } = info;
       const teacherRemark = r.teacherRemark || getDefaultTeacherRemark(avg);
-      document.getElementById('reportCardContent').innerHTML = `
+      return `
         <div class="report-card-box">
           <div class="madrasa-header-banner" style="display:flex;">
             <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
@@ -1386,10 +1631,10 @@
           <div class="remarks-grid">
             <div class="remark-box">
               <strong>Maoni ya Mwalimu</strong>
-              <div class="no-print" style="display:flex;gap:6px;margin-bottom:8px;">
+              ${editableRemark ? `<div class="no-print" style="display:flex;gap:6px;margin-bottom:8px;">
                 <input type="text" id="teacherRemarkInput" value="${teacherRemark.replace(/"/g,'&quot;')}" />
                 <button type="button" class="btn btn-primary btn-sm" onclick="saveReportTeacherRemark(${r.id})">Hifadhi</button>
-              </div>
+              </div>` : ''}
               <p style="font-size:13px;">${teacherRemark}</p>
               <div class="sign-line"></div>
               <small style="color:var(--muted);">Sahihi ya Mwalimu</small>
@@ -1404,9 +1649,158 @@
         </div>
       `;
     }
-    function printStudentReport() { document.body.classList.add('printing-report'); window.print(); document.body.classList.remove('printing-report'); }
 
-    // FEES, CONTRIBUTIONS, ATTENDANCE, BROADCAST, REPORTS, DASHBOARD
+    function renderStudentReportCard() {
+      const info = computeResultSummary(Number(document.getElementById('reportResultSelect').value)); if (!info) return;
+      document.getElementById('reportCardContent').innerHTML = buildReportCardHTML(info, true);
+    }
+    function printStudentReport() { document.body.classList.add('printing-report'); window.print(); document.body.classList.remove('printing-report'); }
+    function printFilteredReports() {
+      const list = getFilteredReportResults();
+      if (!list.length) return showToast("Hakuna ripoti za kuchapisha.");
+      const container = document.getElementById('reportCardContent');
+      const prevHtml = container.innerHTML;
+      container.innerHTML = list.map(r => {
+        const info = computeResultSummary(r.id);
+        return info ? `<div style="page-break-after:always;">${buildReportCardHTML(info, false)}</div>` : '';
+      }).join('');
+      document.body.classList.add('printing-report');
+      window.print();
+      document.body.classList.remove('printing-report');
+      container.innerHTML = prevHtml;
+      renderStudentReportCard();
+    }
+
+    // ATTENDANCE (ASUBUHI / JIONI + 4 SEPARATED GROUPS + SMS + EDIT)
+    function getAttendanceDayBucket(dateStr, session) {
+      const d = dateStr || today;
+      const sess = session || 'Asubuhi';
+      if (!db.attendance[d] || typeof db.attendance[d] !== 'object') db.attendance[d] = {};
+      if (!db.attendance[d].sessions) {
+        // Backward compatibility: migrate flat legacy map into Asubuhi without losing data
+        const legacy = {};
+        Object.keys(db.attendance[d]).forEach(k => {
+          if (k !== 'sessions') legacy[k] = db.attendance[d][k];
+        });
+        db.attendance[d].sessions = { Asubuhi: legacy, Jioni: {} };
+      }
+      if (!db.attendance[d].sessions[sess]) db.attendance[d].sessions[sess] = {};
+      return db.attendance[d].sessions[sess];
+    }
+
+    function setAttendance(id, status) {
+      const d = document.getElementById('attDate').value || today;
+      const sess = document.getElementById('attSession').value || 'Asubuhi';
+      const bucket = getAttendanceDayBucket(d, sess);
+      bucket[id] = status;
+      saveDB();
+      renderAttendance();
+    }
+
+    function openEditAttendanceModal(id) {
+      const s = getStudent(id);
+      const d = document.getElementById('attDate').value || today;
+      const sess = document.getElementById('attSession').value || 'Asubuhi';
+      const bucket = getAttendanceDayBucket(d, sess);
+      document.getElementById('editAttStudentId').value = id;
+      document.getElementById('editAttStudentName').value = `${s.name} (${s.className})`;
+      document.getElementById('editAttStatus').value = bucket[id] || 'Yupo';
+      document.getElementById('editAttendanceModal').classList.add('open');
+    }
+    function closeEditAttendanceModal() { document.getElementById('editAttendanceModal').classList.remove('open'); }
+    document.getElementById('editAttendanceForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('editAttStudentId').value);
+      const status = document.getElementById('editAttStatus').value;
+      setAttendance(id, status);
+      closeEditAttendanceModal();
+      showToast("Mahudhurio yamehaririwa.");
+    });
+
+    function sendSickDuaSMS(id) {
+      const d = document.getElementById('attDate').value || today;
+      const sess = document.getElementById('attSession').value || 'Asubuhi';
+      const s = getStudent(id);
+      const msg = `Assalam Alaikum ${s.parentName}, ★ ☾ MADRASAT NNURI inamuombea dua mwanao ${s.name} (${sess}, ${d}) Allah ampe shifaa na apone haraka ili aungane na wenzake katika masomo.`;
+      logSMS("Dua ya Mgonjwa", `${s.parentName} (${s.parentPhone})`, msg);
+      openSMSLink(s.parentPhone, msg);
+    }
+
+    function sendAbsenceSMS(id) {
+      const d = document.getElementById('attDate').value || today;
+      const sess = document.getElementById('attSession').value || 'Asubuhi';
+      const s = getStudent(id);
+      const msg = `Assalam Alaikum ${s.parentName}, taarifa kutoka MADRASAT NNURI: ${s.name} hakuhudhuria kipindi cha ${sess} tarehe ${d}. Tafadhali tujulishe hali yake.`;
+      logSMS("Utoro", `${s.parentName} (${s.parentPhone})`, msg);
+      openSMSLink(s.parentPhone, msg);
+    }
+
+    function sendAbsentBatchSMS() {
+      const d = document.getElementById('attDate').value || today;
+      const sess = document.getElementById('attSession').value || 'Asubuhi';
+      const cf = document.getElementById('attClass').value || 'YOTE';
+      const bucket = getAttendanceDayBucket(d, sess);
+      const absentees = getSortedStudents().filter(s => (cf === 'YOTE' || s.className === cf) && bucket[s.id] === 'Hayupo');
+      if (!absentees.length) return showToast("Hakuna watoro kwenye orodha ya sasa.");
+      const phones = Array.from(new Set(absentees.map(s => (s.parentPhone || '').replace(/\s+/g, '')).filter(Boolean)));
+      const names = absentees.map(s => s.name).join(', ');
+      const msg = `Assalam Alaikum wazazi wa MADRASAT NNURI, taarifa ya utoro (${sess}, ${d}): ${names} hawakuhudhuria. Tafadhali fuatilia.`;
+      logSMS("SMS Watoro Wote", `${absentees.length} watoro (${cf})`, msg);
+      const sep = navigator.userAgent.match(/iPhone|iPad|iPod/i) ? '&' : ';';
+      window.open(`sms:${phones.join(sep)}?body=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function renderAttendance() {
+      const d = document.getElementById('attDate').value || today;
+      const sess = document.getElementById('attSession').value || 'Asubuhi';
+      const cf = document.getElementById('attClass').value || 'YOTE';
+      const bucket = getAttendanceDayBucket(d, sess);
+      const list = getSortedStudents().filter(s => cf === 'YOTE' || s.className === cf);
+
+      document.getElementById('attendanceTable').innerHTML = list.length ? list.map(s => {
+        const st = bucket[s.id] || "Haijarekodiwa";
+        const badgeClass = st === 'Yupo' ? 'badge-green' : st === 'Hayupo' ? 'badge-red' : st === 'Mgonjwa' ? 'badge-gold' : st === 'Ruhusa' ? 'badge-blue' : 'badge-gold';
+        return `<tr>
+          <td><strong>${s.name}</strong></td>
+          <td><span class="badge ${badgeClass}">${st}</span></td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="setAttendance(${s.id},'Yupo')">Yupo</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="setAttendance(${s.id},'Hayupo')">Hayupo</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="setAttendance(${s.id},'Mgonjwa')">Mgonjwa</button>
+            <button type="button" class="btn btn-info btn-sm" onclick="setAttendance(${s.id},'Ruhusa')">Ruhusa</button>
+          </td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="3" style="color:var(--muted);">Hakuna wanafunzi.</td></tr>`;
+
+      const present = list.filter(s => bucket[s.id] === 'Yupo');
+      const absent = list.filter(s => bucket[s.id] === 'Hayupo');
+      const sick = list.filter(s => bucket[s.id] === 'Mgonjwa');
+      const permission = list.filter(s => bucket[s.id] === 'Ruhusa');
+
+      document.getElementById('attSummaryTitle').textContent = `${d} — ${sess} (${cf === 'YOTE' ? 'Madarasa Yote' : cf})`;
+      document.getElementById('attCountPresent').textContent = present.length;
+      document.getElementById('attCountAbsent').textContent = absent.length;
+      document.getElementById('attCountSick').textContent = sick.length;
+      document.getElementById('attCountPermission').textContent = permission.length;
+
+      document.getElementById('attListPresent').innerHTML = present.length
+        ? present.map(s => `<div class="att-item"><span>${s.name}</span><button type="button" class="btn btn-primary btn-sm" onclick="openEditAttendanceModal(${s.id})">Hariri</button></div>`).join('')
+        : `<p style="color:var(--muted); font-size:13px;">Hakuna waliorekodiwa.</p>`;
+
+      document.getElementById('attListAbsent').innerHTML = absent.length
+        ? absent.map(s => `<div class="att-item"><span>${s.name}</span><div style="display:flex;gap:5px;"><button type="button" class="btn btn-gold btn-sm" onclick="sendAbsenceSMS(${s.id})">SMS</button><button type="button" class="btn btn-primary btn-sm" onclick="openEditAttendanceModal(${s.id})">Hariri</button></div></div>`).join('')
+        : `<p style="color:var(--muted); font-size:13px;">Hakuna watoro.</p>`;
+
+      document.getElementById('attListSick').innerHTML = sick.length
+        ? sick.map(s => `<div class="att-item"><span>${s.name}</span><div style="display:flex;gap:5px;"><button type="button" class="btn btn-gold btn-sm" onclick="sendSickDuaSMS(${s.id})">🤲 SMS Dua</button><button type="button" class="btn btn-primary btn-sm" onclick="openEditAttendanceModal(${s.id})">Hariri</button></div></div>`).join('')
+        : `<p style="color:var(--muted); font-size:13px;">Hakuna wagonjwa.</p>`;
+
+      document.getElementById('attListPermission').innerHTML = permission.length
+        ? permission.map(s => `<div class="att-item"><span>${s.name}</span><button type="button" class="btn btn-primary btn-sm" onclick="openEditAttendanceModal(${s.id})">Hariri</button></div>`).join('')
+        : `<p style="color:var(--muted); font-size:13px;">Hakuna wenye ruhusa.</p>`;
+    }
+
+    // FEES, CONTRIBUTIONS, BROADCAST, REPORTS, DASHBOARD
     function onFeeStudentChange() { const mainId = Number(document.getElementById('feeStudent')?.value||0); const s = db.students.find(x=>Number(x.id)===mainId); const box = document.getElementById('feeSiblingChecklist'); if (!s) { box.innerHTML=''; return; } const sibs = getParentGroup(s).filter(x=>Number(x.id)!==mainId); box.innerHTML = sibs.length ? sibs.map(x=>`<label class="check-item"><input type="checkbox" class="fee-sib-chk" value="${x.id}" onchange="updateFeeSiblingRate()" /><span>${x.name} (${x.className})</span></label>`).join('') : `<span style="color:var(--muted);font-size:13px;">Hakuna ndugu.</span>`; updateFeeSiblingRate(true); }
     function updateFeeSiblingRate(force) { const mainId = Number(document.getElementById('feeStudent')?.value||0); const s = db.students.find(x=>Number(x.id)===mainId); if (!s) return; const ids = [mainId, ...Array.from(document.querySelectorAll('.fee-sib-chk:checked')).map(e=>Number(e.value))]; const rate = ids.length > 1 ? MULTI_CHILD_FEE : getParentFeeRate(s); const inp = document.getElementById('feeAmount'); if (inp && (force || !inp.value)) inp.value = rate; document.getElementById('feeSiblingSummary').textContent = `Watoto (${ids.length}): ${ids.map(id=>getStudent(id).name).join(', ')} — Ada: ${formatMoney(rate)}`; }
     document.getElementById('feeForm').addEventListener('submit', function(e) { e.preventDefault(); const mainId = Number(document.getElementById('feeStudent').value); const ids = Array.from(new Set([mainId, ...Array.from(document.querySelectorAll('.fee-sib-chk:checked')).map(e=>Number(e.value))])); const amount = Number(document.getElementById('feeAmount').value); const month = document.getElementById('feeMonth').value.trim(); const date = document.getElementById('feeDate').value || today; db.fees.unshift({ id: Date.now(), studentId: mainId, studentIds: ids, amount, month, date, recordedBy: currentUser.name }); saveDB(); this.reset(); document.getElementById('feeDate').value = today; populateSelects(); renderFees(); renderClasses(); renderStudents(); renderDashboard(); showToast("Ada imehifadhiwa."); });
@@ -1431,9 +1825,6 @@
       document.getElementById('contribSummaryGrid').innerHTML = `<div class="stat-card gold"><div class="stat-label">Mwezi</div><div class="stat-value">${formatMoney(mItems.reduce((s,c)=>s+Number(c.amount||0),0))}</div></div><div class="stat-card"><div class="stat-label">Chujio</div><div class="stat-value">${formatMoney(fItems.reduce((s,c)=>s+Number(c.amount||0),0))}</div></div>`;
       document.getElementById('contribTable').innerHTML = fItems.length ? fItems.map(c=>`<tr><td>${c.date}</td><td>${c.name}</td><td><span class="badge badge-gold">${c.type}</span></td><td><strong>${formatMoney(c.amount)}</strong></td><td><button class="btn btn-info btn-sm" onclick="sendContributionSMS(${c.id})">📱 SMS</button></td><td><button class="btn btn-danger btn-sm" onclick="deleteContribution(${c.id})">Futa</button></td></tr>`).join('') : `<tr><td colspan="6" style="color:var(--muted);">Hakuna.</td></tr>`;
     }
-    function setAttendance(id, status) { const d = document.getElementById('attDate').value || today; if (!db.attendance[d]) db.attendance[d]={}; db.attendance[d][id]=status; saveDB(); renderAttendance(); }
-    function sendAbsenceSMS(id) { const d = document.getElementById('attDate').value || today; const s = getStudent(id); const msg = `Assalam Alaikum ${s.parentName}, ${s.name} hakuhudhuria tarehe ${d}.`; logSMS("Utoro", `${s.parentName} (${s.parentPhone})`, msg); openSMSLink(s.parentPhone, msg); }
-    function renderAttendance() { const d = document.getElementById('attDate').value || today; const cf = document.getElementById('attClass').value || 'YOTE'; const day = db.attendance[d] || {}; const list = getSortedStudents().filter(s=>cf==='YOTE'||s.className===cf); document.getElementById('attendanceTable').innerHTML = list.length ? list.map(s=>{const st=day[s.id]||"Haijarekodiwa";return `<tr><td>${s.name}</td><td>${s.className}</td><td>${s.parentName}</td><td><span class="badge ${st==='Yupo'?'badge-green':st==='Hayupo'?'badge-red':'badge-gold'}">${st}</span></td><td><button class="btn btn-primary btn-sm" onclick="setAttendance(${s.id},'Yupo')">Yupo</button> <button class="btn btn-danger btn-sm" onclick="setAttendance(${s.id},'Hayupo')">Hayupo</button></td><td><button class="btn btn-gold btn-sm" onclick="sendAbsenceSMS(${s.id})">SMS</button></td></tr>`;}).join('') : `<tr><td colspan="6" style="color:var(--muted);">Hakuna.</td></tr>`; }
     function getSmsRecipients(tc) { const ms = (!tc||tc==='WOTE') ? db.students : db.students.filter(s=>s.className===tc); return { matchedStudents: ms, phones: Array.from(new Set(ms.map(s=>(s.parentPhone||'').replace(/\s+/g,'')).filter(Boolean))) }; }
     function updateSmsTargetPreview() { const tc = document.getElementById('smsTargetClass')?.value || 'WOTE'; const { matchedStudents, phones } = getSmsRecipients(tc); document.getElementById('smsTargetPreview').textContent = `${tc==='WOTE'?'Wazazi Wote':tc}: wanafunzi ${matchedStudents.length}, namba ${phones.length}.`; }
     function sendBroadcastSMS() { const tc = document.getElementById('smsTargetClass')?.value || 'WOTE'; const title = document.getElementById('smsTitle').value.trim(); const body = document.getElementById('smsBody').value.trim(); if (!body) return; const { phones } = getSmsRecipients(tc); if (!phones.length) return; const msg = title ? `${title}: ${body}` : body; logSMS("Tangazo", tc, msg); const sep = navigator.userAgent.match(/iPhone|iPad|iPod/i)?'&':';'; window.open(`sms:${phones.join(sep)}?body=${encodeURIComponent(msg)}`,'_blank'); }
