@@ -255,8 +255,9 @@
       body.printing-report #resultsPrintArea { display: none !important; }
       body.printing-results #reportPrintCard { display: none !important; }
       body.printing-fees #sec-fees .card:not(#feePrintFormCard) { display: none !important; }
+      body.printing-fee-analysis #sec-fees .card:not(#feeAnalysisPrintCard) { display: none !important; }
       body.printing-attendance #sec-attendance .card:not(#attendancePrintSheetCard) { display: none !important; }
-      body.printing-sat #sec-contributions .card:not(#satPrintFormCard) { display: none !important; }
+      body.printing-sat #sec-saturday .card:not(#satPrintFormCard) { display: none !important; }
       body.printing-receipt .main-content { display: none !important; }
       body.printing-receipt #receiptModal { display: flex !important; position: static; background: none; padding: 0; }
       body.printing-receipt #receiptModal .modal-card { box-shadow: none; max-width: 100%; }
@@ -386,7 +387,13 @@
             <div class="checkbox-grid" id="supervisedClassesGrid"></div>
           </div>
           <div class="card">
-            <h3>Orodha ya Walimu</h3>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center; margin-bottom:12px;">
+              <h3 style="margin:0;">Orodha ya Walimu</h3>
+              <select id="teacherFilterView" onchange="renderTeachers()" style="width:210px;">
+                <option value="YOTE">Onyesha Walimu Wote</option>
+                <option value="__NONE__">Hakuna (Ficha Taarifa)</option>
+              </select>
+            </div>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>Jina</th><th>Email</th><th>Simu</th><th>Madarasa Anayofundisha</th><th>Madarasa Anayosimamia</th><th>Kitendo</th></tr></thead>
@@ -640,20 +647,9 @@
                 <table><thead><tr><th>Tarehe</th><th>Mwezi</th><th>Watoto Waliohusishwa</th><th>Mrekodi</th><th>Kiasi (TZS)</th></tr></thead><tbody id="yearlyLedgerPaymentsTable"></tbody></table>
               </div>
             </div>
-            <div class="card">
-              <h3>3. Ukumbusho wa Ada &amp; Deni kwa Mzazi</h3>
-              <div class="form-grid" style="margin-bottom:12px;">
-                <div><label for="reminderClassFilter">Chuja Darasa</label><select id="reminderClassFilter" onchange="renderFeeReminders()"><option value="YOTE">Madarasa Yote</option></select></div>
-                <div><label for="reminderSearchInput">Tafuta Mwanafunzi / Mzazi</label><input type="text" id="reminderSearchInput" placeholder="Andika jina..." oninput="renderFeeReminders()" /></div>
-                <div><label for="reminderMonthInput">Mwezi / Miezi ya Ukumbusho</label><input type="text" id="reminderMonthInput" placeholder="mfano: Januari 2026" /></div>
-              </div>
-              <div class="table-wrap">
-                <table><thead><tr><th>Mwanafunzi</th><th>Darasa</th><th>Mzazi &amp; Watoto</th><th>Ada ya Mzazi</th><th>Aliyolipa</th><th>Deni la Mzazi</th><th>SMS / WhatsApp</th></tr></thead><tbody id="feeRemindersTable"></tbody></table>
-              </div>
-            </div>
             <div class="card" id="feeHistoryPrintCard">
               <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center; margin-bottom:12px;">
-                <h3 style="margin:0;">4. Historia ya Malipo ya Ada, Risiti, WhatsApp &amp; Uhariri</h3>
+                <h3 style="margin:0;">3. Historia ya Malipo ya Ada, Risiti, WhatsApp &amp; Uhariri</h3>
                 <button type="button" class="btn btn-info btn-sm no-print" onclick="switchFeesTab('print')">🖨️ Fungua Fomu ya Kuprint Ada</button>
               </div>
               <div class="form-grid no-print" style="margin-bottom:12px;">
@@ -707,9 +703,18 @@
 
           <!-- MENYU YA 5: UCHAMBUZI WA MALIPO YA ADA -->
           <div id="feesAnalysisView" style="display:none;">
-            <div class="card">
-              <h3>5. Uchambuzi wa Malipo ya Ada (Kwa Mwezi &amp; Mwaka)</h3>
-              <div class="form-grid" style="align-items:end;">
+            <div class="card" id="feeAnalysisPrintCard">
+              <div class="madrasa-header-banner">
+                <div>
+                  <h2>★ ☾ MADRASAT NNURI — MIPEKO A, MKURANGA ★ ☾</h2>
+                  <p id="feeAnalysisPrintMeta">Uchambuzi wa Malipo ya Ada</p>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center; margin-bottom:12px;">
+                <h3 style="margin:0;">5. Uchambuzi wa Malipo ya Ada (Kwa Mwezi &amp; Mwaka)</h3>
+                <button type="button" class="btn btn-primary btn-sm no-print" onclick="printFeeAnalysis()">🖨️ Print Uchambuzi</button>
+              </div>
+              <div class="form-grid no-print" style="align-items:end;">
                 <div><label for="feeAnalysisYear">Mwaka</label><select id="feeAnalysisYear" onchange="renderFeeAnalysis()"></select></div>
                 <div>
                   <label for="feeAnalysisMonth">Mwezi</label>
@@ -727,7 +732,7 @@
               <h3 style="margin-top:8px;">Orodha ya Wazazi Waliolipa Ada (Mwezi &amp; Mwaka Husika)</h3>
               <div class="table-wrap" style="margin-bottom:20px;">
                 <table>
-                  <thead><tr><th>Mzazi / Mlezi</th><th>Simu</th><th>Watoto (Darasa)</th><th>Ada Inayotakiwa</th><th>Amelipa Mwezi Huu</th><th>Deni la Mwaka</th><th>Kitendo</th></tr></thead>
+                  <thead><tr><th>Mzazi / Mlezi</th><th>Simu</th><th>Watoto (Darasa)</th><th>Ada Inayotakiwa</th><th>Amelipa Mwezi Huu</th><th>Deni la Mwaka</th><th class="no-print">Kitendo</th></tr></thead>
                   <tbody id="feeAnalysisPayersTable"></tbody>
                 </table>
               </div>
@@ -735,7 +740,7 @@
               <h3 style="margin-top:8px;">Orodha ya Wazazi Wanaodaiwa Mwezi Husika</h3>
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th>Mzazi / Mlezi</th><th>Simu</th><th>Watoto (Darasa)</th><th>Ada Inayotakiwa</th><th>Amelipa Mwezi Huu</th><th>Deni la Mwezi</th><th>Kitendo</th></tr></thead>
+                  <thead><tr><th>Mzazi / Mlezi</th><th>Simu</th><th>Watoto (Darasa)</th><th>Ada Inayotakiwa</th><th>Amelipa Mwezi Huu</th><th>Deni la Mwezi</th><th class="no-print">Kitendo</th></tr></thead>
                   <tbody id="feeAnalysisDebtorsTable"></tbody>
                 </table>
               </div>
@@ -743,91 +748,23 @@
           </div>
         </section>
 
-        <!-- 7. MICHANGO MINGINE & PESA YA JUMAMOSI -->
+        <!-- 7. MICHANGO MINGINE -->
         <section id="sec-contributions" class="section">
           <div class="card no-print">
             <h3>Rekodi Michango Mingine</h3>
+            <datalist id="parentNamesDatalist"></datalist>
             <form id="contribForm">
               <div class="form-grid">
-                <div><label>Jina la Mchangiaji / Mzazi</label><input type="text" id="cName" required /></div>
+                <div>
+                  <label>Jina la Mchangiaji / Mzazi (Auto)</label>
+                  <input type="text" id="cName" list="parentNamesDatalist" placeholder="Anza kuandika jina la mzazi..." required />
+                </div>
                 <div><label>Aina ya Mchango</label><select id="cType" required></select></div>
                 <div><label>Kiasi (TZS)</label><input type="number" id="cAmount" required /></div>
                 <div><label>Tarehe</label><input type="date" id="cDate" required /></div>
               </div>
               <button type="submit" class="btn btn-primary">Hifadhi Mchango</button>
             </form>
-          </div>
-
-          <div class="card no-print">
-            <h3>Ada / Pesa ya Jumamosi (TZS 200 Kila Mtoto)</h3>
-            <div class="form-grid" style="align-items:end;">
-              <div><label for="satClass">Darasa</label><select id="satClass"><option value="YOTE">Madarasa Yote</option></select></div>
-              <div><label for="satYear">Mwaka</label><select id="satYear"></select></div>
-              <div>
-                <label for="satMonth">Mwezi</label>
-                <select id="satMonth">
-                  <option value="01">Januari</option><option value="02">Februari</option><option value="03">Machi</option>
-                  <option value="04">Aprili</option><option value="05">Mei</option><option value="06">Juni</option>
-                  <option value="07">Julai</option><option value="08">Agosti</option><option value="09">Septemba</option>
-                  <option value="10">Oktoba</option><option value="11">Novemba</option><option value="12">Desemba</option>
-                </select>
-              </div>
-              <div>
-                <label for="satWeek">Wiki (1–5)</label>
-                <select id="satWeek">
-                  <option value="1">Wiki 1</option><option value="2">Wiki 2</option><option value="3">Wiki 3</option>
-                  <option value="4">Wiki 4</option><option value="5">Wiki 5</option>
-                </select>
-              </div>
-              <div><button type="button" class="btn btn-gold" onclick="recordAllSaturdayFees()">Rekodi Zote za Pesa ya Jumamosi (TZS 200)</button></div>
-            </div>
-          </div>
-
-          <div class="card no-print">
-            <h3>Print Fomu ya Makusanyo ya Pesa ya Jumamosi</h3>
-            <div class="form-grid" style="align-items:end;">
-              <div>
-                <label for="satReportMode">Chagua Chujio</label>
-                <select id="satReportMode" onchange="toggleSatReportFilters()">
-                  <option value="class">Darasa Husika</option>
-                  <option value="year">Mwaka Husika</option>
-                  <option value="month">Mwezi Husika</option>
-                  <option value="week">Wiki Husika</option>
-                  <option value="student">Mwanafunzi Mmoja Tu</option>
-                </select>
-              </div>
-              <div id="satRepClassWrap"><label for="satRepClass">Darasa</label><select id="satRepClass" onchange="renderSaturdayPrintForm()"><option value="YOTE">Madarasa Yote</option></select></div>
-              <div id="satRepYearWrap"><label for="satRepYear">Mwaka</label><select id="satRepYear" onchange="renderSaturdayPrintForm()"></select></div>
-              <div id="satRepMonthWrap">
-                <label for="satRepMonth">Mwezi</label>
-                <select id="satRepMonth" onchange="renderSaturdayPrintForm()">
-                  <option value="01">Januari</option><option value="02">Februari</option><option value="03">Machi</option>
-                  <option value="04">Aprili</option><option value="05">Mei</option><option value="06">Juni</option>
-                  <option value="07">Julai</option><option value="08">Agosti</option><option value="09">Septemba</option>
-                  <option value="10">Oktoba</option><option value="11">Novemba</option><option value="12">Desemba</option>
-                </select>
-              </div>
-              <div id="satRepWeekWrap">
-                <label for="satRepWeek">Wiki</label>
-                <select id="satRepWeek" onchange="renderSaturdayPrintForm()">
-                  <option value="1">Wiki 1</option><option value="2">Wiki 2</option><option value="3">Wiki 3</option>
-                  <option value="4">Wiki 4</option><option value="5">Wiki 5</option>
-                </select>
-              </div>
-              <div id="satRepStudentWrap" style="display:none;"><label for="satRepStudent">Mwanafunzi</label><select id="satRepStudent" onchange="renderSaturdayPrintForm()"></select></div>
-              <div><button type="button" class="btn btn-primary" onclick="printSaturdayForm()">🖨️ Print Fomu ya Jumamosi</button></div>
-            </div>
-          </div>
-
-          <div class="card" id="satPrintFormCard">
-            <div class="madrasa-header-banner" style="display:flex;"><div><h2>★ ☾ MADRASAT NNURI — MIPEKO A, MKURANGA ★ ☾</h2><p id="satPrintMeta">Fomu ya Makusanyo ya Pesa ya Jumamosi (TZS 200 / Mtoto)</p></div></div>
-            <div class="stats-grid" id="satPrintStats"></div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Mwanafunzi</th><th>Darasa</th><th>Mzazi</th><th>Mwaka</th><th>Mwezi</th><th>Wiki</th><th>Kiasi (TZS)</th></tr></thead>
-                <tbody id="satPrintTable"></tbody>
-              </table>
-            </div>
           </div>
 
           <div class="card no-print">
@@ -844,6 +781,106 @@
               <table>
                 <thead><tr><th>Tarehe</th><th>Mchangiaji</th><th>Aina ya Mchango</th><th>Kiasi (TZS)</th><th>SMS Mchangiaji</th><th>Kitendo</th></tr></thead>
                 <tbody id="contribTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7B. PESA YA JUMAMOSI -->
+        <section id="sec-saturday" class="section">
+          <div class="card no-print">
+            <h3>Chagua Darasa, Mwaka, Mwezi &amp; Wiki (Kulingana na Tarehe)</h3>
+            <div class="form-grid" style="align-items:end;">
+              <div><label for="satClass">Darasa</label><select id="satClass" onchange="renderSaturdayWorkspace()"><option value="YOTE">Madarasa Yote</option></select></div>
+              <div><label for="satYear">Mwaka</label><select id="satYear" onchange="rebuildSaturdayWeekSelects()"></select></div>
+              <div>
+                <label for="satMonth">Mwezi</label>
+                <select id="satMonth" onchange="rebuildSaturdayWeekSelects()">
+                  <option value="01">Januari</option><option value="02">Februari</option><option value="03">Machi</option>
+                  <option value="04">Aprili</option><option value="05">Mei</option><option value="06">Juni</option>
+                  <option value="07">Julai</option><option value="08">Agosti</option><option value="09">Septemba</option>
+                  <option value="10">Oktoba</option><option value="11">Novemba</option><option value="12">Desemba</option>
+                </select>
+              </div>
+              <div><label for="satWeek">Wiki ya Mwezi</label><select id="satWeek" onchange="renderSaturdayWorkspace()"></select></div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-gold" onclick="markAllSaturdayPaid()">✓ Tiki Wote</button>
+                <button type="button" class="btn btn-danger" onclick="sendSaturdayUnpaidBatchSMS()">📱 SMS Wasiolipa</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-grid no-print" id="satWeekSummaryGrid"></div>
+
+          <div class="card no-print">
+            <h3>Rekodi Pesa ya Jumamosi (Aliyeshindwa Kulipa Pekee — Akishatikiwa Anahama Kwenye Orodha ya Waliolipa)</h3>
+            <div class="form-grid" style="max-width:420px; margin-bottom:12px;">
+              <div><label for="satSearchInput">Tafuta Mwanafunzi / Mzazi</label><input type="text" id="satSearchInput" placeholder="Andika jina..." oninput="renderSaturdayWorkspace()" /></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tick</th><th>Mwanafunzi</th><th>Darasa</th><th>Mzazi</th><th>Hali</th><th>Kiasi (TZS)</th></tr></thead>
+                <tbody id="satChecklistTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="att-split-grid no-print" style="margin-bottom:20px;">
+            <div class="att-group-card">
+              <div class="att-group-head present"><strong>Orodha ya Waliolipa Pesa ya Jumamosi</strong><span class="badge badge-green" id="satPaidCount">0</span></div>
+              <div id="satPaidList"></div>
+            </div>
+            <div class="att-group-card">
+              <div class="att-group-head absent"><strong>Orodha ya Wasiolipa Pesa ya Jumamosi</strong><span class="badge badge-red" id="satUnpaidCount">0</span></div>
+              <div id="satUnpaidList"></div>
+            </div>
+          </div>
+
+          <div class="card no-print">
+            <h3>Print List ya Waliolipa na Wasiolipa Pesa ya Jumamosi</h3>
+            <div class="form-grid" style="align-items:end;">
+              <div>
+                <label for="satPrintListType">Chagua Orodha ya Kuprint</label>
+                <select id="satPrintListType" onchange="renderSaturdayPrintForm()">
+                  <option value="BOTH">Waliolipa &amp; Wasiolipa (Zote)</option>
+                  <option value="PAID">Waliolipa Pekee</option>
+                  <option value="UNPAID">Wasiolipa Pekee</option>
+                </select>
+              </div>
+              <div>
+                <label for="satReportMode">Chagua Chujio</label>
+                <select id="satReportMode" onchange="toggleSatReportFilters()">
+                  <option value="week">Wiki Husika (Mwezi &amp; Mwaka)</option>
+                  <option value="class">Darasa Husika</option>
+                  <option value="month">Mwezi Husika</option>
+                  <option value="year">Mwaka Husika</option>
+                  <option value="student">Mwanafunzi Mmoja Tu</option>
+                </select>
+              </div>
+              <div id="satRepClassWrap"><label for="satRepClass">Darasa</label><select id="satRepClass" onchange="renderSaturdayPrintForm()"><option value="YOTE">Madarasa Yote</option></select></div>
+              <div id="satRepYearWrap"><label for="satRepYear">Mwaka</label><select id="satRepYear" onchange="rebuildSaturdayWeekSelects()"></select></div>
+              <div id="satRepMonthWrap">
+                <label for="satRepMonth">Mwezi</label>
+                <select id="satRepMonth" onchange="rebuildSaturdayWeekSelects()">
+                  <option value="01">Januari</option><option value="02">Februari</option><option value="03">Machi</option>
+                  <option value="04">Aprili</option><option value="05">Mei</option><option value="06">Juni</option>
+                  <option value="07">Julai</option><option value="08">Agosti</option><option value="09">Septemba</option>
+                  <option value="10">Oktoba</option><option value="11">Novemba</option><option value="12">Desemba</option>
+                </select>
+              </div>
+              <div id="satRepWeekWrap"><label for="satRepWeek">Wiki</label><select id="satRepWeek" onchange="renderSaturdayPrintForm()"></select></div>
+              <div id="satRepStudentWrap" style="display:none;"><label for="satRepStudent">Mwanafunzi</label><select id="satRepStudent" onchange="renderSaturdayPrintForm()"></select></div>
+              <div><button type="button" class="btn btn-primary" onclick="printSaturdayForm()">🖨️ Print List ya Jumamosi</button></div>
+            </div>
+          </div>
+
+          <div class="card" id="satPrintFormCard">
+            <div class="madrasa-header-banner" style="display:flex;"><div><h2>★ ☾ MADRASAT NNURI — MIPEKO A, MKURANGA ★ ☾</h2><p id="satPrintMeta">Fomu ya Makusanyo ya Pesa ya Jumamosi (TZS 200 / Mtoto)</p></div></div>
+            <div class="stats-grid" id="satPrintStats"></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Mwanafunzi</th><th>Darasa</th><th>Mzazi</th><th>Mwaka</th><th>Mwezi</th><th>Wiki</th><th>Hali</th><th>Kiasi (TZS)</th></tr></thead>
+                <tbody id="satPrintTable"></tbody>
               </table>
             </div>
           </div>
@@ -1005,10 +1042,12 @@
                 <label for="smsFilterType">Chuja kwa Aina ya SMS</label>
                 <select id="smsFilterType" onchange="renderSMSHistory()">
                   <option value="YOTE">Aina Zote</option>
+                  <option value="__NONE__">Hakuna (Ficha Taarifa)</option>
                   <option value="Utoro">SMS za Utoro</option>
                   <option value="Dua ya Mgonjwa">SMS za Dua kwa Mgonjwa</option>
                   <option value="Ada">SMS za Ada</option>
                   <option value="Ukumbusho wa Ada">SMS Ukumbusho wa Ada</option>
+                  <option value="Pesa ya Jumamosi">Pesa ya Jumamosi</option>
                   <option value="Usajili">SMS za Usajili</option>
                   <option value="Report">SMS Report</option>
                   <option value="Matokeo">SMS Matokeo</option>
@@ -1026,7 +1065,7 @@
     </div>
   </div>
 
-  <!-- CHANGE PASSWORD MODAL -->
+  <!-- MODALS -->
   <div id="changePasswordModal" class="modal-backdrop" onclick="if(event.target===this) closeChangePasswordModal()">
     <div class="modal-card" style="max-width:440px;">
       <div class="modal-header">
@@ -1045,7 +1084,6 @@
     </div>
   </div>
 
-  <!-- EDIT TEACHER MODAL -->
   <div id="editTeacherModal" class="modal-backdrop" onclick="if(event.target===this) closeEditTeacherModal()">
     <div class="modal-card">
       <div class="modal-header">
@@ -1072,7 +1110,6 @@
     </div>
   </div>
 
-  <!-- STUDENT REGISTRATION PRINT MODAL -->
   <div id="studentPrintModal" class="modal-backdrop" onclick="if(event.target===this) closeStudentPrintModal()">
     <div class="modal-card">
       <div class="modal-header no-print">
@@ -1086,7 +1123,6 @@
     </div>
   </div>
 
-  <!-- RECEIPT / STAKABADHI MODAL -->
   <div id="receiptModal" class="modal-backdrop" onclick="if(event.target===this) closeReceiptModal()">
     <div class="modal-card">
       <div class="modal-header no-print">
@@ -1102,7 +1138,6 @@
     </div>
   </div>
 
-  <!-- EDIT FEE MODAL -->
   <div id="editFeeModal" class="modal-backdrop" onclick="if(event.target===this) closeEditFeeModal()">
     <div class="modal-card">
       <div class="modal-header">
@@ -1126,7 +1161,6 @@
     </div>
   </div>
 
-  <!-- EDIT STUDENT MODAL -->
   <div id="editStudentModal" class="modal-backdrop" onclick="if(event.target===this) closeEditStudentModal()">
     <div class="modal-card">
       <div class="modal-header">
@@ -1161,7 +1195,6 @@
     </div>
   </div>
 
-  <!-- EDIT RESULT MODAL -->
   <div id="editResultModal" class="modal-backdrop" onclick="if(event.target===this) closeEditResultModal()">
     <div class="modal-card">
       <div class="modal-header">
@@ -1195,7 +1228,6 @@
     </div>
   </div>
 
-  <!-- EDIT ATTENDANCE MODAL -->
   <div id="editAttendanceModal" class="modal-backdrop" onclick="if(event.target===this) closeEditAttendanceModal()">
     <div class="modal-card" style="max-width:440px;">
       <div class="modal-header">
@@ -1233,7 +1265,16 @@
 
     const CLASSES = ["TAMHIDI","DARASA LA KWANZA","DARASA LA PILI","DARASA LA TATU","DARASA LA NNE","DARASA LA TANO","DARASA LA SITA"];
     const EXAM_TYPES = ["JARIBIO LA NUSU MUHULA I","MTIHANI WA MUHULA WA KWANZA","JARIBIO LA NUSU MUHULA WA PILI","MTIHANI WA MUHULA WA PILI"];
-    const CONTRIBUTION_TYPES = ["Mchango wa shughuli","Mchango wa nauli","Mchango wa kanzu","Mchango wa kitambaa","Mchango wa mashono","Mchango wa jumamosi","Mchango wa ujenzi"];
+    const CONTRIBUTION_TYPES = [
+      "Mchango wa shughuli",
+      "Mchango wa nauli",
+      "Mchango wa kanzu",
+      "Mchango wa kitambaa",
+      "Mchango wa mashono",
+      "Mchango wa ujenzi",
+      "Pesa ya mtihani",
+      "Mchango wa chakula"
+    ];
     const MONTH_NAMES = {"01":"Januari","02":"Februari","03":"Machi","04":"Aprili","05":"Mei","06":"Juni","07":"Julai","08":"Agosti","09":"Septemba","10":"Oktoba","11":"Novemba","12":"Desemba"};
     const MONTH_CODES = ["01","02","03","04","05","06","07","08","09","10","11","12"];
     const DAY_NAMES = { 0: "Jumapili", 1: "Jumatatu", 2: "Jumanne", 3: "Jumatano", 4: "Alhamisi", 5: "Ijumaa", 6: "Jumamosi" };
@@ -1279,6 +1320,42 @@
 
     function compareNamesAZ(a, b) { return (a.name || '').localeCompare(b.name || '', 'sw', { sensitivity: 'base' }); }
     function getSortedStudents() { return [...db.students].sort(compareNamesAZ); }
+
+    function getMonthWeeks(year, monthCode) {
+      const y = Number(year || currentYear);
+      const m = Number(monthCode || currentMonthCode);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const weeks = [];
+      for (let start = 1, w = 1; start <= daysInMonth; start += 7, w++) {
+        const end = Math.min(daysInMonth, start + 6);
+        weeks.push({ week: w, start, end, label: `Wiki ${w} (Tarehe ${start}–${end})` });
+      }
+      return weeks;
+    }
+
+    function rebuildSaturdayWeekSelects() {
+      const y = document.getElementById('satYear')?.value || currentYear;
+      const m = document.getElementById('satMonth')?.value || currentMonthCode;
+      const weeks = getMonthWeeks(y, m);
+      const satWeekSel = document.getElementById('satWeek');
+      if (satWeekSel) {
+        const prev = Number(satWeekSel.value || 1);
+        satWeekSel.innerHTML = weeks.map(w => `<option value="${w.week}">${w.label}</option>`).join('');
+        satWeekSel.value = String(weeks.some(w => w.week === prev) ? prev : 1);
+      }
+
+      const ry = document.getElementById('satRepYear')?.value || y;
+      const rm = document.getElementById('satRepMonth')?.value || m;
+      const rWeeks = getMonthWeeks(ry, rm);
+      const repWeekSel = document.getElementById('satRepWeek');
+      if (repWeekSel) {
+        const prevR = Number(repWeekSel.value || 1);
+        repWeekSel.innerHTML = rWeeks.map(w => `<option value="${w.week}">${w.label}</option>`).join('');
+        repWeekSel.value = String(rWeeks.some(w => w.week === prevR) ? prevR : 1);
+      }
+      renderSaturdayWorkspace();
+      renderSaturdayPrintForm();
+    }
 
     function isStaffStudent(s) {
       if (!s) return false;
@@ -1488,12 +1565,10 @@
       document.getElementById('feeTargetInput').value = db.feeTarget ?? SINGLE_CHILD_FEE;
       document.getElementById('satMonth').value = currentMonthCode;
       document.getElementById('satRepMonth').value = currentMonthCode;
-      document.getElementById('satWeek').value = String(Math.min(5, Math.ceil(new Date().getDate() / 7)));
-      document.getElementById('satRepWeek').value = document.getElementById('satWeek').value;
       document.getElementById('feeAnalysisYear').value = currentYear;
       document.getElementById('feeAnalysisMonth').value = currentMonthCode;
       initAttendanceFiltersFromToday();
-      syncRegistrationFeeSuggestion(); buildMenu(); populateSelects(); renderAll(); showSection('dashboard', 'Dashibodi Kuu');
+      syncRegistrationFeeSuggestion(); buildMenu(); populateSelects(); rebuildSaturdayWeekSelects(); renderAll(); showSection('dashboard', 'Dashibodi Kuu');
     }
 
     function initAttendanceFiltersFromToday() {
@@ -1515,7 +1590,8 @@
         {id:'classes',label:'Madarasa (7)',icon:'🏫'},
         {id:'results',label:'Matokeo & Ripoti',icon:'🎓'},
         {id:'fees',label:'Ada, Risiti & WhatsApp',icon:'💰'},
-        {id:'contributions',label:'Michango & Jumamosi',icon:'🤝'},
+        {id:'contributions',label:'Michango Mingine',icon:'🤝'},
+        {id:'saturday',label:'Pesa ya Jumamosi',icon:'📅'},
         {id:'attendance',label:'Mahudhurio & SMS',icon:'📋'},
         {id:'broadcast',label:'SMS Wazazi Wote',icon:'📢'}
       ];
@@ -1525,7 +1601,8 @@
         {id:'classes',label:'Madarasa (7)',icon:'🏫'},
         {id:'results',label:'Matokeo & Ripoti',icon:'🎓'},
         {id:'fees',label:'Ada, Risiti & WhatsApp',icon:'💰'},
-        {id:'contributions',label:'Michango & Jumamosi',icon:'🤝'},
+        {id:'contributions',label:'Michango Mingine',icon:'🤝'},
+        {id:'saturday',label:'Pesa ya Jumamosi',icon:'📅'},
         {id:'attendance',label:'Mahudhurio & SMS',icon:'📋'}
       ];
       const items = currentUser.role === 'mkuu' ? mkuu : mwalimu;
@@ -1546,18 +1623,20 @@
       document.getElementById('editStudentClass').innerHTML = classOptions;
       renderCheckboxGrid('tClassesGrid', [CLASSES[0]], 'tcls');
 
+      const dl = document.getElementById('parentNamesDatalist');
+      if (dl) {
+        const names = Array.from(new Set(db.students.map(s => (s.parentName || '').trim()).filter(Boolean))).sort((a,b) => a.localeCompare(b, 'sw', {sensitivity:'base'}));
+        dl.innerHTML = names.map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
+      }
+
       const noneClassOpt = `<option value="${NONE_VALUE}">Hakuna (Ficha Taarifa)</option>`;
-      ['reportClassFilter','feeEntryClassFilter','ledgerClassSelect','reminderClassFilter','feeHistClass','feePrintClass','feeAnalysisClass'].forEach(id => {
+      ['reportClassFilter','feeEntryClassFilter','ledgerClassSelect','feeHistClass','feePrintClass','feeAnalysisClass','satClass','satRepClass','smsFilterClass'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { const prev = el.value || 'YOTE'; el.innerHTML = `<option value="YOTE">Madarasa Yote</option>` + noneClassOpt + classOptions; el.value = prev; }
       });
 
-      const satCls = document.getElementById('satClass');
-      if (satCls) { const prev = satCls.value || 'YOTE'; satCls.innerHTML = `<option value="YOTE">Madarasa Yote</option>` + classOptions; satCls.value = prev; }
-      const satRepCls = document.getElementById('satRepClass');
-      if (satRepCls) { const prev = satRepCls.value || 'YOTE'; satRepCls.innerHTML = `<option value="YOTE">Madarasa Yote</option>` + classOptions; satRepCls.value = prev; }
       const satRepStu = document.getElementById('satRepStudent');
-      if (satRepStu) { const prev = satRepStu.value || ''; satRepStu.innerHTML = sortedStudents.map(s => `<option value="${s.id}">${s.name} (${s.className})</option>`).join(''); if (prev) satRepStu.value = prev; }
+      if (satRepStu) { const prev = satRepStu.value || ''; satRepStu.innerHTML = `<option value="${NONE_VALUE}">Hakuna (Ficha)</option>` + sortedStudents.map(s => `<option value="${s.id}">${s.name} (${s.className})</option>`).join(''); if (prev) satRepStu.value = prev; }
 
       const yearsSet = new Set([currentYear]);
       db.fees.forEach(f => yearsSet.add(getFeeYear(f)));
@@ -1567,11 +1646,7 @@
 
       const entryYear = document.getElementById('feeEntryYear');
       if (entryYear) { const prev = entryYear.value || currentYear; entryYear.innerHTML = yearsSorted.map(y=>`<option value="${y}">${y}</option>`).join(''); entryYear.value = yearsSorted.includes(prev)?prev:currentYear; }
-      ['ledgerYearSelect','feeAnalysisYear'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) { const prev = el.value || currentYear; el.innerHTML = yearsSorted.map(y=>`<option value="${y}">${y}</option>`).join(''); el.value = yearsSorted.includes(prev)?prev:currentYear; }
-      });
-      ['satYear','satRepYear'].forEach(id => {
+      ['ledgerYearSelect','feeAnalysisYear','satYear','satRepYear','attYear','attSheetYear'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { const prev = el.value || currentYear; el.innerHTML = yearsSorted.map(y=>`<option value="${y}">${y}</option>`).join(''); el.value = yearsSorted.includes(prev)?prev:currentYear; }
       });
@@ -1579,10 +1654,6 @@
       if (histYear) { const prev = histYear.value || 'YOTE'; histYear.innerHTML = `<option value="YOTE">Miaka Yote</option><option value="${NONE_VALUE}">Hakuna (Ficha)</option>` + yearsSorted.map(y=>`<option value="${y}">${y}</option>`).join(''); histYear.value = prev; }
       const feePrintYear = document.getElementById('feePrintYear');
       if (feePrintYear) { const prev = feePrintYear.value || currentYear; feePrintYear.innerHTML = `<option value="YOTE">Miaka Yote</option><option value="${NONE_VALUE}">Hakuna (Ficha)</option>` + yearsSorted.map(y=>`<option value="${y}">${y}</option>`).join(''); feePrintYear.value = yearsSorted.includes(prev)||prev==='YOTE'||prev===NONE_VALUE?prev:currentYear; }
-      ['attYear','attSheetYear'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) { const prev = el.value || currentYear; el.innerHTML = yearsSorted.map(y=>`<option value="${y}">${y}</option>`).join(''); el.value = yearsSorted.includes(prev)?prev:currentYear; }
-      });
 
       const feePrintStudent = document.getElementById('feePrintStudent');
       if (feePrintStudent) { const prev = feePrintStudent.value || 'YOTE'; feePrintStudent.innerHTML = `<option value="YOTE">Wanafunzi Wote</option><option value="${NONE_VALUE}">Hakuna (Ficha)</option>` + sortedStudents.map(s=>`<option value="${s.id}">${s.name} (${s.className})</option>`).join(''); feePrintStudent.value = prev; }
@@ -1590,10 +1661,8 @@
       const smsTargetSel = document.getElementById('smsTargetClass');
       if (smsTargetSel) { const prev = smsTargetSel.value || 'WOTE'; smsTargetSel.innerHTML = `<option value="WOTE">Wazazi Wote</option><option value="${NONE_VALUE}">Hakuna (Ficha)</option>` + CLASSES.map(c => `<option value="${c}">Wazazi wa ${c}</option>`).join(''); smsTargetSel.value = prev; updateSmsTargetPreview(); }
 
-      const smsFilterClass = document.getElementById('smsFilterClass');
-      if (smsFilterClass) { const prev = smsFilterClass.value || 'YOTE'; smsFilterClass.innerHTML = `<option value="YOTE">Madarasa Yote</option>` + classOptions; smsFilterClass.value = prev; }
       const smsFilterStudent = document.getElementById('smsFilterStudent');
-      if (smsFilterStudent) { const prev = smsFilterStudent.value || 'YOTE'; smsFilterStudent.innerHTML = `<option value="YOTE">Wanafunzi Wote</option>` + sortedStudents.map(s=>`<option value="${s.id}">${s.name}</option>`).join(''); smsFilterStudent.value = prev; }
+      if (smsFilterStudent) { const prev = smsFilterStudent.value || 'YOTE'; smsFilterStudent.innerHTML = `<option value="YOTE">Wanafunzi Wote</option><option value="${NONE_VALUE}">Hakuna (Ficha)</option>` + sortedStudents.map(s=>`<option value="${s.id}">${s.name}</option>`).join(''); smsFilterStudent.value = prev; }
 
       const cTypeSel = document.getElementById('cType');
       if (cTypeSel) { const prev = cTypeSel.value; const types = getAllContributionTypes(); cTypeSel.innerHTML = `<option value="">-- Chagua Aina --</option>` + types.map(t => `<option value="${t.replace(/"/g,'&quot;')}">${t}</option>`).join(''); if (types.includes(prev)) cTypeSel.value = prev; }
@@ -1650,7 +1719,12 @@
     function loadTeacherSupervisedClasses() { const t = db.users.find(u => Number(u.id) === Number(document.getElementById('assignTeacherSelect').value)); renderCheckboxGrid('supervisedClassesGrid', t ? (t.supervisedClasses || []) : [], 'supcls'); }
     function saveTeacherSupervisedClasses() { const t = db.users.find(u => Number(u.id) === Number(document.getElementById('assignTeacherSelect').value)); if (!t) return; t.supervisedClasses = getCheckedValues('supcls'); saveDB(); populateSelects(); renderTeachers(); showToast("Imehifadhiwa."); }
     function deleteTeacher(id) { if (Number(id) === 1) return; db.users = db.users.filter(u => u.id !== id); saveDB(); populateSelects(); renderTeachers(); renderDashboard(); }
-    function renderTeachers() { const ts = db.users.filter(u => u.role === 'mwalimu'); document.getElementById('teachersTable').innerHTML = ts.length ? ts.map(t => `<tr><td>${t.name}</td><td>${t.email}</td><td>${t.phone}</td><td>${(t.teachingClasses||[]).map(c=>`<span class="badge badge-green">${c}</span>`).join('')}</td><td>${(t.supervisedClasses||[]).map(c=>`<span class="badge badge-gold">${c}</span>`).join('')}</td><td style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" onclick="openEditTeacherModal(${t.id})">Hariri</button><button class="btn btn-danger btn-sm" onclick="deleteTeacher(${t.id})">Futa</button></td></tr>`).join('') : `<tr><td colspan="6" style="color:var(--muted);">Hakuna mwalimu.</td></tr>`; }
+    function renderTeachers() {
+      const fv = document.getElementById('teacherFilterView')?.value || 'YOTE';
+      if (fv === NONE_VALUE) { document.getElementById('teachersTable').innerHTML = `<tr><td colspan="6" style="color:var(--muted);">Taarifa zimefichwa.</td></tr>`; return; }
+      const ts = db.users.filter(u => u.role === 'mwalimu');
+      document.getElementById('teachersTable').innerHTML = ts.length ? ts.map(t => `<tr><td>${t.name}</td><td>${t.email}</td><td>${t.phone}</td><td>${(t.teachingClasses||[]).map(c=>`<span class="badge badge-green">${c}</span>`).join('')}</td><td>${(t.supervisedClasses||[]).map(c=>`<span class="badge badge-gold">${c}</span>`).join('')}</td><td style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" onclick="openEditTeacherModal(${t.id})">Hariri</button><button class="btn btn-danger btn-sm" onclick="deleteTeacher(${t.id})">Futa</button></td></tr>`).join('') : `<tr><td colspan="6" style="color:var(--muted);">Hakuna mwalimu.</td></tr>`;
+    }
 
     // STUDENTS
     function onStudentParentFeeInput() { manualFeeRateEdited = true; const v = Number(document.getElementById('sFeeRate')?.value || 0); document.getElementById('sFeeHint').textContent = v > 0 ? `Ada ya mzazi: ${formatMoney(v)}` : `Pendekezo: 4,000 / 5,000 TZS`; }
@@ -1973,7 +2047,7 @@
     }
     function printAttendanceSheet() { renderAttendancePrintSheet(); document.body.classList.add('printing-attendance'); window.print(); document.body.classList.remove('printing-attendance'); }
 
-    // FEES, MULTI-MONTH, RECEIPT, WHATSAPP, EDIT FEE, PRINT FORM & ANALYSIS (MENU 5)
+    // FEES
     function switchFeesTab(tab) {
       document.getElementById('feesRecordView').style.display = tab === 'record' ? 'block' : 'none';
       document.getElementById('feesPrintView').style.display = tab === 'print' ? 'block' : 'none';
@@ -2049,16 +2123,14 @@
 
     function deleteFee(id) { if (!confirm("Futa ada?")) return; db.fees = db.fees.filter(f=>Number(f.id)!==Number(id)); saveDB(); renderFees(); renderClasses(); renderStudents(); renderDashboard(); }
     function sendFeeReminderSMS(id) {
-      const s = getStudent(id); const y = document.getElementById('ledgerYearSelect')?.value || currentYear; const l = computeYearlyParentLedger(id, y);
-      const customMonth = (document.getElementById('reminderMonthInput')?.value || '').trim();
-      const monthsText = customMonth || (l.unpaidMonths.length ? l.unpaidMonths.map(m=>m.name).join(', ') : `${MONTH_NAMES[currentMonthCode]} ${y}`);
+      const s = getStudent(id); const y = document.getElementById('feeAnalysisYear')?.value || document.getElementById('ledgerYearSelect')?.value || currentYear; const l = computeYearlyParentLedger(id, y);
+      const monthsText = l.unpaidMonths.length ? l.unpaidMonths.map(m=>m.name).join(', ') : `${MONTH_NAMES[currentMonthCode]} ${y}`;
       const msg = `Assalam Alaikum ${s.parentName}, unakumbushwa kulipa ada ya mwezi/miezi ${monthsText} (Deni: ${formatMoney(l.totalOwedYear)}). Tafadhali lipa ada kwa wakati ili walimu wetu wafundishe kwa amani.`;
       logSMS("Ukumbusho wa Ada", `${s.parentName} (${s.parentPhone})`, msg, { studentId: s.id, studentName: s.name, className: s.className }); openSMSLink(s.parentPhone, msg);
     }
     function sendFeeReminderWhatsApp(id) {
-      const s = getStudent(id); const y = document.getElementById('ledgerYearSelect')?.value || currentYear; const l = computeYearlyParentLedger(id, y);
-      const customMonth = (document.getElementById('reminderMonthInput')?.value || '').trim();
-      const monthsText = customMonth || (l.unpaidMonths.length ? l.unpaidMonths.map(m=>m.name).join(', ') : `${MONTH_NAMES[currentMonthCode]} ${y}`);
+      const s = getStudent(id); const y = document.getElementById('feeAnalysisYear')?.value || document.getElementById('ledgerYearSelect')?.value || currentYear; const l = computeYearlyParentLedger(id, y);
+      const monthsText = l.unpaidMonths.length ? l.unpaidMonths.map(m=>m.name).join(', ') : `${MONTH_NAMES[currentMonthCode]} ${y}`;
       const msg = `Assalam Alaikum ${s.parentName}, unakumbushwa kulipa ada ya mwezi/miezi ${monthsText} (Deni: ${formatMoney(l.totalOwedYear)}). Tafadhali lipa ada kwa wakati ili walimu wetu wafundishe kwa amani.`;
       logSMS("Ukumbusho wa Ada", `${s.parentName} (${s.parentPhone})`, msg, { studentId: s.id, studentName: s.name, className: s.className }); openWhatsAppLink(s.parentPhone, msg);
     }
@@ -2079,13 +2151,6 @@
       document.getElementById('yearlyLedgerPaymentsTable').innerHTML = l.yearFees.length ? l.yearFees.map(f=>`<tr><td>${f.date}</td><td>${f.month}</td><td>${(Array.isArray(f.studentIds)?f.studentIds.map(x=>getStudent(x).name).join(', '):getStudent(f.studentId).name)}</td><td>${f.recordedBy||'-'}</td><td><strong>${formatMoney(f.amount)}</strong></td></tr>`).join('') : `<tr><td colspan="5" style="color:var(--muted);">Hakuna malipo.</td></tr>`;
     }
 
-    function renderFeeReminders() {
-      const cf = document.getElementById('reminderClassFilter')?.value || 'YOTE'; if (cf === NONE_VALUE) { document.getElementById('feeRemindersTable').innerHTML = `<tr><td colspan="7" style="color:var(--muted);">Taarifa zimefichwa.</td></tr>`; return; }
-      const q = (document.getElementById('reminderSearchInput')?.value || '').trim().toLowerCase();
-      const list = getSortedStudents().filter(s => !isStaffStudent(s) && !isParentStaffOnly(s) && (cf==='YOTE'||s.className===cf) && (!q||(s.name||'').toLowerCase().includes(q)||(s.parentName||'').toLowerCase().includes(q)));
-      document.getElementById('feeRemindersTable').innerHTML = list.map(s=>{const st=getStudentFeeStats(s.id);return `<tr><td><strong>${s.name}</strong></td><td>${s.className}</td><td>${s.parentName}</td><td>${formatMoney(st.parentTarget)}</td><td><strong>${formatMoney(st.parentPaid)}</strong></td><td><span class="badge ${st.parentOwed>0?'badge-red':'badge-green'}">${formatMoney(st.parentOwed)}</span></td><td style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="btn btn-gold btn-sm" onclick="sendFeeReminderSMS(${s.id})">SMS</button><button type="button" class="btn btn-whatsapp btn-sm" onclick="sendFeeReminderWhatsApp(${s.id})">WhatsApp</button></td></tr>`;}).join('') || `<tr><td colspan="7" style="color:var(--muted);">Hakuna.</td></tr>`;
-    }
-
     function getFilteredFeeHistory() {
       const yf = document.getElementById('feeHistYear')?.value || 'YOTE'; const mf = document.getElementById('feeHistMonth')?.value || 'YOTE'; const cf = document.getElementById('feeHistClass')?.value || 'YOTE'; const q = (document.getElementById('feeHistSearch')?.value || '').trim().toLowerCase();
       if (yf === NONE_VALUE || mf === NONE_VALUE || cf === NONE_VALUE) return [];
@@ -2098,7 +2163,7 @@
       });
     }
     function renderFees() {
-      renderFeeReminders(); renderYearlyParentLedger();
+      renderYearlyParentLedger();
       const yf = document.getElementById('feeHistYear')?.value || 'YOTE'; const mf = document.getElementById('feeHistMonth')?.value || 'YOTE'; const cf = document.getElementById('feeHistClass')?.value || 'YOTE';
       if (yf === NONE_VALUE || mf === NONE_VALUE || cf === NONE_VALUE) { document.getElementById('feeHistorySummary').innerHTML = `Taarifa zimefichwa.`; document.getElementById('feesTable').innerHTML = `<tr><td colspan="7" style="color:var(--muted);">Taarifa zimefichwa.</td></tr>`; return; }
       const filtered = getFilteredFeeHistory(); const totalFiltered = filtered.reduce((sum, f) => sum + Number(f.amount || 0), 0);
@@ -2125,11 +2190,13 @@
     }
     function printFeeForm() { renderFeePrintForm(); document.body.classList.add('printing-fees'); window.print(); document.body.classList.remove('printing-fees'); }
 
-    // MENU 5: FEE ANALYSIS (PAID + DEBTORS)
+    // MENU 5: FEE ANALYSIS
     function renderFeeAnalysis() {
       const year = String(document.getElementById('feeAnalysisYear')?.value || currentYear);
       const monthCode = String(document.getElementById('feeAnalysisMonth')?.value || currentMonthCode);
       const cf = document.getElementById('feeAnalysisClass')?.value || 'YOTE';
+      const metaEl = document.getElementById('feeAnalysisPrintMeta');
+      if (metaEl) metaEl.textContent = `Uchambuzi wa Malipo ya Ada — ${MONTH_NAMES[monthCode]} ${year} (${cf === 'YOTE' ? 'Madarasa Yote' : cf})`;
       if (cf === NONE_VALUE) {
         document.getElementById('feeAnalysisStatsGrid').innerHTML = '';
         document.getElementById('feeAnalysisPayersTable').innerHTML = `<tr><td colspan="7" style="color:var(--muted);">Taarifa zimefichwa.</td></tr>`;
@@ -2191,7 +2258,7 @@
           <td>${formatMoney(p.rate)}</td>
           <td><span class="badge badge-green">${formatMoney(p.paidMonth)}</span></td>
           <td><span class="badge ${p.debtYear>0?'badge-red':'badge-green'}">${formatMoney(p.debtYear)}</span></td>
-          <td style="display:flex;gap:5px;flex-wrap:wrap;">
+          <td class="no-print" style="display:flex;gap:5px;flex-wrap:wrap;">
             <button type="button" class="btn btn-info btn-sm" onclick="sendFeeReminderSMS(${p.repId})">SMS</button>
             <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendFeeReminderWhatsApp(${p.repId})">WhatsApp</button>
           </td>
@@ -2206,34 +2273,172 @@
           <td>${formatMoney(d.rate)}</td>
           <td>${formatMoney(d.paidMonth)}</td>
           <td><span class="badge badge-red">${formatMoney(d.owedMonth)}</span></td>
-          <td style="display:flex;gap:5px;flex-wrap:wrap;">
+          <td class="no-print" style="display:flex;gap:5px;flex-wrap:wrap;">
             <button type="button" class="btn btn-gold btn-sm" onclick="sendFeeReminderSMS(${d.repId})">SMS</button>
             <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendFeeReminderWhatsApp(${d.repId})">WhatsApp</button>
           </td>
         </tr>
       `).join('') : `<tr><td colspan="7" style="color:var(--muted);">Hakuna mzazi anayedaiwa mwezi huu.</td></tr>`;
     }
+    function printFeeAnalysis() { renderFeeAnalysis(); document.body.classList.add('printing-fee-analysis'); window.print(); document.body.classList.remove('printing-fee-analysis'); }
 
-    // CONTRIBUTIONS & SATURDAY TZS 200
+    // CONTRIBUTIONS (MICHANGO MINGINE)
     document.getElementById('contribForm').addEventListener('submit', function(e) { e.preventDefault(); db.contributions.unshift({ id: Date.now(), name: document.getElementById('cName').value.trim(), type: document.getElementById('cType').value.trim(), amount: Number(document.getElementById('cAmount').value), date: document.getElementById('cDate').value || today }); saveDB(); this.reset(); document.getElementById('cDate').value = today; populateSelects(); renderContributions(); renderDashboard(); });
     function extractPhoneFromName(raw) { const m = (raw||'').match(/(\+?\d[\d\s-]{7,14})/); return m ? m[1].replace(/[\s-]/g,'') : ''; }
     function sendContributionSMS(id) { const c = db.contributions.find(x=>Number(x.id)===Number(id)); if (!c) return; const p = extractPhoneFromName(c.name); const msg = `Assalam Alaikum ${c.name}, tumepokea ${c.type} wa ${formatMoney(c.amount)}.`; logSMS("Malipo ya Ada", c.name, msg); if (p) openSMSLink(p, msg); }
     function deleteContribution(id) { if (!confirm("Futa?")) return; db.contributions = db.contributions.filter(c=>Number(c.id)!==Number(id)); saveDB(); populateSelects(); renderContributions(); renderDashboard(); }
 
-    function recordAllSaturdayFees() {
-      const cls = document.getElementById('satClass').value || 'YOTE';
-      const year = String(document.getElementById('satYear').value || currentYear);
-      const month = String(document.getElementById('satMonth').value || currentMonthCode);
-      const week = Number(document.getElementById('satWeek').value || 1);
+    function renderContributions() {
+      const sel = document.getElementById('contribTypeFilter'); const prev = sel.value || 'YOTE'; const types = getAllContributionTypes();
+      sel.innerHTML = `<option value="YOTE">Aina Zote</option><option value="${NONE_VALUE}">Hakuna (Ficha)</option>` + types.map(t=>`<option value="${t.replace(/"/g,'&quot;')}">${t}</option>`).join(''); sel.value = prev;
+      const m = document.getElementById('contribMonthFilter').value; const t = sel.value;
+      if (t === NONE_VALUE) { document.getElementById('contribSummaryGrid').innerHTML = `<div class="stat-card gold"><div class="stat-label">Hali</div><div class="stat-value">Imefichwa</div></div>`; document.getElementById('contribTable').innerHTML = `<tr><td colspan="6" style="color:var(--muted);">Taarifa zimefichwa.</td></tr>`; return; }
+      const mItems = db.contributions.filter(c => !m || (c.date||'').startsWith(m)); const fItems = mItems.filter(c => t==='YOTE' || (c.type||'').trim().toLowerCase()===t.toLowerCase());
+      document.getElementById('contribSummaryGrid').innerHTML = `<div class="stat-card gold"><div class="stat-label">Mwezi</div><div class="stat-value">${formatMoney(mItems.reduce((s,c)=>s+Number(c.amount||0),0))}</div></div><div class="stat-card"><div class="stat-label">Chujio</div><div class="stat-value">${formatMoney(fItems.reduce((s,c)=>s+Number(c.amount||0),0))}</div></div>`;
+      document.getElementById('contribTable').innerHTML = fItems.length ? fItems.map(c=>`<tr><td>${c.date}</td><td>${c.name}</td><td><span class="badge badge-gold">${c.type}</span></td><td><strong>${formatMoney(c.amount)}</strong></td><td><button class="btn btn-info btn-sm" onclick="sendContributionSMS(${c.id})">📱 SMS</button></td><td><button class="btn btn-danger btn-sm" onclick="deleteContribution(${c.id})">Futa</button></td></tr>`).join('') : `<tr><td colspan="6" style="color:var(--muted);">Hakuna.</td></tr>`;
+    }
+
+    // PESA YA JUMAMOSI (AUTO-HIDE AFTER TICK, EDIT BUTTONS, SMS BUTTONS, FILTERS/HIDE)
+    function isSaturdayPaid(studentId, year, monthCode, week) {
+      return db.saturdayPayments.some(p => Number(p.studentId) === Number(studentId) && String(p.year) === String(year) && String(p.month) === String(monthCode) && Number(p.week) === Number(week));
+    }
+    function toggleSaturdayStudentPaid(studentId, checked) {
+      const year = String(document.getElementById('satYear')?.value || currentYear);
+      const month = String(document.getElementById('satMonth')?.value || currentMonthCode);
+      const week = Number(document.getElementById('satWeek')?.value || 1);
+      const s = getStudent(studentId);
+      db.saturdayPayments = db.saturdayPayments.filter(p => !(Number(p.studentId) === Number(studentId) && String(p.year) === year && String(p.month) === month && Number(p.week) === week));
+      if (checked) {
+        db.saturdayPayments.push({ id: Date.now() + Math.random(), studentId: Number(studentId), name: s.name, className: s.className, parentName: s.parentName, year, month, week, amount: SATURDAY_FEE, date: today });
+      }
+      saveDB();
+      renderSaturdayWorkspace();
+      renderSaturdayPrintForm();
+      showToast(checked ? `${s.name} amehamishiwa kwenye Waliolipa.` : `${s.name} amerudishwa kwenye Wasiolipa.`);
+    }
+    function markAllSaturdayPaid() {
+      const cls = document.getElementById('satClass')?.value || 'YOTE';
+      if (cls === NONE_VALUE) return showToast("Taarifa zimefichwa.");
+      const year = String(document.getElementById('satYear')?.value || currentYear);
+      const month = String(document.getElementById('satMonth')?.value || currentMonthCode);
+      const week = Number(document.getElementById('satWeek')?.value || 1);
       const targets = getSortedStudents().filter(s => cls === 'YOTE' || s.className === cls);
-      if (!targets.length) return showToast("Hakuna wanafunzi wa kurekodi.");
+      if (!targets.length) return showToast("Hakuna wanafunzi.");
       let added = 0;
       targets.forEach(s => {
-        const exists = db.saturdayPayments.some(p => Number(p.studentId) === Number(s.id) && String(p.year) === year && String(p.month) === month && Number(p.week) === week);
-        if (!exists) { db.saturdayPayments.push({ id: Date.now() + Math.random(), studentId: s.id, name: s.name, className: s.className, parentName: s.parentName, year, month, week, amount: SATURDAY_FEE, date: today }); added++; }
+        if (!isSaturdayPaid(s.id, year, month, week)) {
+          db.saturdayPayments.push({ id: Date.now() + Math.random(), studentId: Number(s.id), name: s.name, className: s.className, parentName: s.parentName, year, month, week, amount: SATURDAY_FEE, date: today });
+          added++;
+        }
       });
-      saveDB(); populateSelects(); renderSaturdayPrintForm(); showToast(`Imerekodiwa kwa wanafunzi wapya: ${added} (TZS ${SATURDAY_FEE} kila mtoto).`);
+      saveDB();
+      renderSaturdayWorkspace();
+      renderSaturdayPrintForm();
+      showToast(`Imetikiwa kwa wanafunzi wapya: ${added} (TZS ${SATURDAY_FEE}).`);
     }
+    function sendSaturdayUnpaidSMS(studentId) {
+      const s = getStudent(studentId);
+      const year = String(document.getElementById('satYear')?.value || currentYear);
+      const month = String(document.getElementById('satMonth')?.value || currentMonthCode);
+      const week = Number(document.getElementById('satWeek')?.value || 1);
+      const msg = `Assalam Alaikum ${s.parentName}, unakumbushwa kulipa pesa ya Jumamosi (${formatMoney(SATURDAY_FEE)}) kwa ${s.name} (${s.className}), ${MONTH_NAMES[month]} ${year} Wiki ${week}. Jazaakallahu khairan.`;
+      logSMS("Pesa ya Jumamosi", `${s.parentName} (${s.parentPhone})`, msg, { studentId: s.id, studentName: s.name, className: s.className });
+      openSMSLink(s.parentPhone, msg);
+    }
+    function sendSaturdayUnpaidBatchSMS() {
+      const cls = document.getElementById('satClass')?.value || 'YOTE';
+      if (cls === NONE_VALUE) return showToast("Taarifa zimefichwa.");
+      const year = String(document.getElementById('satYear')?.value || currentYear);
+      const month = String(document.getElementById('satMonth')?.value || currentMonthCode);
+      const week = Number(document.getElementById('satWeek')?.value || 1);
+      const unpaid = getSortedStudents().filter(s => (cls === 'YOTE' || s.className === cls) && !isSaturdayPaid(s.id, year, month, week));
+      if (!unpaid.length) return showToast("Hakuna wasiolipa!");
+      const phones = Array.from(new Set(unpaid.map(s => (s.parentPhone || '').replace(/\s+/g, '')).filter(Boolean)));
+      const msg = `Assalam Alaikum wazazi wa MADRASAT NNURI, mnakumbushwa kulipa pesa ya Jumamosi (${formatMoney(SATURDAY_FEE)}) kwa ${MONTH_NAMES[month]} ${year} Wiki ${week}. Jazaakallahu khairan.`;
+      logSMS("Pesa ya Jumamosi", `${unpaid.length} wasiolipa`, msg, { className: cls === 'YOTE' ? '' : cls });
+      const sep = navigator.userAgent.match(/iPhone|iPad|iPod/i) ? '&' : ';';
+      window.open(`sms:${phones.join(sep)}?body=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function renderSaturdayWorkspace() {
+      const cls = document.getElementById('satClass')?.value || 'YOTE';
+      const year = String(document.getElementById('satYear')?.value || currentYear);
+      const month = String(document.getElementById('satMonth')?.value || currentMonthCode);
+      const week = Number(document.getElementById('satWeek')?.value || 1);
+      const q = (document.getElementById('satSearchInput')?.value || '').trim().toLowerCase();
+
+      if (cls === NONE_VALUE) {
+        const sumGrid = document.getElementById('satWeekSummaryGrid');
+        if (sumGrid) sumGrid.innerHTML = `<div class="stat-card gold"><div class="stat-label">Hali</div><div class="stat-value">Imefichwa</div></div>`;
+        const chkBody = document.getElementById('satChecklistTable');
+        if (chkBody) chkBody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">Taarifa zimefichwa.</td></tr>`;
+        document.getElementById('satPaidCount').textContent = '0';
+        document.getElementById('satUnpaidCount').textContent = '0';
+        document.getElementById('satPaidList').innerHTML = `<p style="color:var(--muted);font-size:13px;">Taarifa zimefichwa.</p>`;
+        document.getElementById('satUnpaidList').innerHTML = `<p style="color:var(--muted);font-size:13px;">Taarifa zimefichwa.</p>`;
+        return;
+      }
+
+      const allInScope = getSortedStudents().filter(s => cls === 'YOTE' || s.className === cls);
+      const paidAll = allInScope.filter(s => isSaturdayPaid(s.id, year, month, week));
+      const unpaidAll = allInScope.filter(s => !isSaturdayPaid(s.id, year, month, week));
+
+      const expectedAmount = allInScope.length * SATURDAY_FEE;
+      const collectedAmount = paidAll.length * SATURDAY_FEE;
+      const remainingDebt = unpaidAll.length * SATURDAY_FEE;
+
+      const sumGrid = document.getElementById('satWeekSummaryGrid');
+      if (sumGrid) {
+        sumGrid.innerHTML = `
+          <div class="stat-card blue"><div class="stat-label">Kinachotarajiwa (Wiki ${week})</div><div class="stat-value">${formatMoney(expectedAmount)}</div></div>
+          <div class="stat-card"><div class="stat-label">Kilichokusanywa (Wiki ${week})</div><div class="stat-value">${formatMoney(collectedAmount)}</div></div>
+          <div class="stat-card red"><div class="stat-label">Deni Lililobaki (Wiki ${week})</div><div class="stat-value">${formatMoney(remainingDebt)}</div></div>
+        `;
+      }
+
+      // 3. Mtu akishatikiwa jina lake liondoke kwenye orodha ya kurekodi (unpaidAll pekee)
+      const filteredUnpaid = unpaidAll.filter(s => !q || (s.name||'').toLowerCase().includes(q) || (s.parentName||'').toLowerCase().includes(q));
+      const chkBody = document.getElementById('satChecklistTable');
+      if (chkBody) {
+        chkBody.innerHTML = filteredUnpaid.length ? filteredUnpaid.map(s => {
+          return `<tr>
+            <td><input type="checkbox" style="width:auto;transform:scale(1.25);cursor:pointer;" onchange="toggleSaturdayStudentPaid(${s.id}, this.checked)" /></td>
+            <td><strong>${s.name}</strong></td>
+            <td>${s.className}</td>
+            <td>${s.parentName || '-'}</td>
+            <td><span class="badge badge-red">Hajalipa</span></td>
+            <td><strong>0 TZS</strong></td>
+          </tr>`;
+        }).join('') : `<tr><td colspan="6" style="color:var(--muted);">Hongera! Wanafunzi wote katika chujio hili wameshatikiwa.</td></tr>`;
+      }
+
+      document.getElementById('satPaidCount').textContent = paidAll.length;
+      document.getElementById('satUnpaidCount').textContent = unpaidAll.length;
+
+      // 1. Kitufe cha kuhariri kwa Waliolipa
+      document.getElementById('satPaidList').innerHTML = paidAll.length ? paidAll.map(s => `
+        <div class="att-item">
+          <span><strong>${s.name}</strong> (${s.className})</span>
+          <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+            <span class="badge badge-green">${formatMoney(SATURDAY_FEE)}</span>
+            <button type="button" class="btn btn-gold btn-sm" onclick="toggleSaturdayStudentPaid(${s.id}, false)">Hariri (Hajalipa)</button>
+          </div>
+        </div>
+      `).join('') : `<p style="color:var(--muted);font-size:13px;">Hakuna aliyelipa bado.</p>`;
+
+      // 1 & 2. Kitufe cha kuhariri + kitufe cha SMS kwa Wasiolipa
+      document.getElementById('satUnpaidList').innerHTML = unpaidAll.length ? unpaidAll.map(s => `
+        <div class="att-item">
+          <span><strong>${s.name}</strong> (${s.className})</span>
+          <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+            <span class="badge badge-red">Deni ${formatMoney(SATURDAY_FEE)}</span>
+            <button type="button" class="btn btn-info btn-sm" onclick="sendSaturdayUnpaidSMS(${s.id})">📱 SMS</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleSaturdayStudentPaid(${s.id}, true)">Hariri (Amelipa)</button>
+          </div>
+        </div>
+      `).join('') : `<p style="color:var(--muted);font-size:13px;">Wote wamelipa!</p>`;
+    }
+
     function toggleSatReportFilters() {
       const mode = document.getElementById('satReportMode').value;
       document.getElementById('satRepClassWrap').style.display = mode === 'class' ? 'block' : 'none';
@@ -2244,25 +2449,62 @@
       renderSaturdayPrintForm();
     }
     function renderSaturdayPrintForm() {
-      const mode = document.getElementById('satReportMode')?.value || 'class'; const cls = document.getElementById('satRepClass')?.value || 'YOTE'; const year = String(document.getElementById('satRepYear')?.value || currentYear); const month = String(document.getElementById('satRepMonth')?.value || currentMonthCode); const week = Number(document.getElementById('satRepWeek')?.value || 1); const stuId = Number(document.getElementById('satRepStudent')?.value || 0);
-      const rows = db.saturdayPayments.filter(p => mode === 'student' ? Number(p.studentId) === stuId : mode === 'class' ? (cls === 'YOTE' ? true : p.className === cls) : mode === 'year' ? String(p.year) === year : mode === 'month' ? (String(p.year) === year && String(p.month) === month) : (String(p.year) === year && String(p.month) === month && Number(p.week) === week));
-      const total = rows.reduce((sum, r) => sum + Number(r.amount || SATURDAY_FEE), 0);
-      document.getElementById('satPrintMeta').textContent = `Chujio: ${mode.toUpperCase()} | Rekodi: ${rows.length} | Jumla: ${formatMoney(total)}`;
-      document.getElementById('satPrintStats').innerHTML = `<div class="stat-card"><div class="stat-label">Idadi ya Malipo (Watoto)</div><div class="stat-value">${rows.length}</div></div><div class="stat-card gold"><div class="stat-label">Jumla ya Pesa ya Jumamosi</div><div class="stat-value">${formatMoney(total)}</div></div>`;
-      document.getElementById('satPrintTable').innerHTML = rows.length ? rows.map(r => `<tr><td><strong>${r.name}</strong></td><td>${r.className}</td><td>${r.parentName || '-'}</td><td>${r.year}</td><td>${MONTH_NAMES[r.month] || r.month}</td><td>Wiki ${r.week}</td><td><strong>${formatMoney(r.amount || SATURDAY_FEE)}</strong></td></tr>`).join('') : `<tr><td colspan="7" style="color:var(--muted);">Hakuna rekodi za pesa ya Jumamosi kwa chujio hiki.</td></tr>`;
+      const listType = document.getElementById('satPrintListType')?.value || 'BOTH';
+      const mode = document.getElementById('satReportMode')?.value || 'week';
+      const cls = document.getElementById('satRepClass')?.value || 'YOTE';
+      const year = String(document.getElementById('satRepYear')?.value || currentYear);
+      const month = String(document.getElementById('satRepMonth')?.value || currentMonthCode);
+      const week = Number(document.getElementById('satRepWeek')?.value || 1);
+      const stuVal = document.getElementById('satRepStudent')?.value || '';
+
+      if ((mode === 'class' && cls === NONE_VALUE) || (mode === 'student' && stuVal === NONE_VALUE)) {
+        document.getElementById('satPrintMeta').textContent = `Taarifa zimefichwa.`;
+        document.getElementById('satPrintStats').innerHTML = '';
+        document.getElementById('satPrintTable').innerHTML = `<tr><td colspan="8" style="color:var(--muted);">Taarifa zimefichwa.</td></tr>`;
+        return;
+      }
+
+      const stuId = Number(stuVal || 0);
+      const students = getSortedStudents().filter(s => {
+        if (mode === 'student') return Number(s.id) === stuId;
+        if (mode === 'class') return cls === 'YOTE' || s.className === cls;
+        return true;
+      });
+
+      const entries = [];
+      students.forEach(s => {
+        const paid = isSaturdayPaid(s.id, year, month, week);
+        if (listType === 'PAID' && !paid) return;
+        if (listType === 'UNPAID' && paid) return;
+        entries.push({ student: s, paid, year, month, week, amount: paid ? SATURDAY_FEE : 0 });
+      });
+
+      const paidCount = entries.filter(e => e.paid).length;
+      const unpaidCount = entries.filter(e => !e.paid).length;
+      const expected = entries.length * SATURDAY_FEE;
+      const collected = paidCount * SATURDAY_FEE;
+      const debt = unpaidCount * SATURDAY_FEE;
+
+      document.getElementById('satPrintMeta').textContent = `Orodha: ${listType === 'PAID' ? 'Waliolipa' : listType === 'UNPAID' ? 'Wasiolipa' : 'Waliolipa & Wasiolipa'} | ${MONTH_NAMES[month]} ${year} — Wiki ${week}`;
+      document.getElementById('satPrintStats').innerHTML = `
+        <div class="stat-card blue"><div class="stat-label">Kinachotarajiwa</div><div class="stat-value">${formatMoney(expected)}</div></div>
+        <div class="stat-card"><div class="stat-label">Kilichokusanywa (${paidCount})</div><div class="stat-value">${formatMoney(collected)}</div></div>
+        <div class="stat-card red"><div class="stat-label">Deni Lililobaki (${unpaidCount})</div><div class="stat-value">${formatMoney(debt)}</div></div>
+      `;
+      document.getElementById('satPrintTable').innerHTML = entries.length ? entries.map(e => `
+        <tr>
+          <td><strong>${e.student.name}</strong></td>
+          <td>${e.student.className}</td>
+          <td>${e.student.parentName || '-'}</td>
+          <td>${e.year}</td>
+          <td>${MONTH_NAMES[e.month] || e.month}</td>
+          <td>Wiki ${e.week}</td>
+          <td><span class="badge ${e.paid ? 'badge-green' : 'badge-red'}">${e.paid ? 'Amelipa' : 'Hajalipa'}</span></td>
+          <td><strong>${formatMoney(e.amount)}</strong></td>
+        </tr>
+      `).join('') : `<tr><td colspan="8" style="color:var(--muted);">Hakuna rekodi.</td></tr>`;
     }
     function printSaturdayForm() { renderSaturdayPrintForm(); document.body.classList.add('printing-sat'); window.print(); document.body.classList.remove('printing-sat'); }
-
-    function renderContributions() {
-      const sel = document.getElementById('contribTypeFilter'); const prev = sel.value || 'YOTE'; const types = getAllContributionTypes();
-      sel.innerHTML = `<option value="YOTE">Aina Zote</option><option value="${NONE_VALUE}">Hakuna (Ficha)</option>` + types.map(t=>`<option value="${t.replace(/"/g,'&quot;')}">${t}</option>`).join(''); sel.value = prev;
-      const m = document.getElementById('contribMonthFilter').value; const t = sel.value;
-      if (t === NONE_VALUE) { document.getElementById('contribSummaryGrid').innerHTML = `<div class="stat-card gold"><div class="stat-label">Hali</div><div class="stat-value">Imefichwa</div></div>`; document.getElementById('contribTable').innerHTML = `<tr><td colspan="6" style="color:var(--muted);">Taarifa zimefichwa.</td></tr>`; return; }
-      const mItems = db.contributions.filter(c => !m || (c.date||'').startsWith(m)); const fItems = mItems.filter(c => t==='YOTE' || (c.type||'').trim().toLowerCase()===t.toLowerCase());
-      document.getElementById('contribSummaryGrid').innerHTML = `<div class="stat-card gold"><div class="stat-label">Mwezi</div><div class="stat-value">${formatMoney(mItems.reduce((s,c)=>s+Number(c.amount||0),0))}</div></div><div class="stat-card"><div class="stat-label">Chujio</div><div class="stat-value">${formatMoney(fItems.reduce((s,c)=>s+Number(c.amount||0),0))}</div></div>`;
-      document.getElementById('contribTable').innerHTML = fItems.length ? fItems.map(c=>`<tr><td>${c.date}</td><td>${c.name}</td><td><span class="badge badge-gold">${c.type}</span></td><td><strong>${formatMoney(c.amount)}</strong></td><td><button class="btn btn-info btn-sm" onclick="sendContributionSMS(${c.id})">📱 SMS</button></td><td><button class="btn btn-danger btn-sm" onclick="deleteContribution(${c.id})">Futa</button></td></tr>`).join('') : `<tr><td colspan="6" style="color:var(--muted);">Hakuna.</td></tr>`;
-      renderSaturdayPrintForm();
-    }
 
     // SMS & HISTORY FILTERS + DELETE + DELETE ALL
     function getSmsRecipients(tc) { if (tc === NONE_VALUE) return { matchedStudents: [], phones: [] }; const ms = (!tc||tc==='WOTE') ? db.students : db.students.filter(s=>s.className===tc); return { matchedStudents: ms, phones: Array.from(new Set(ms.map(s=>(s.parentPhone||'').replace(/\s+/g,'')).filter(Boolean))) }; }
@@ -2274,8 +2516,13 @@
       const cf = document.getElementById('smsFilterClass')?.value || 'YOTE';
       const sf = document.getElementById('smsFilterStudent')?.value || 'YOTE';
       const tf = document.getElementById('smsFilterType')?.value || 'YOTE';
-      const stuObj = sf !== 'YOTE' ? getStudent(sf) : null;
 
+      if (cf === NONE_VALUE || sf === NONE_VALUE || tf === NONE_VALUE) {
+        document.getElementById('smsHistoryTable').innerHTML = `<tr><td colspan="6" style="color:var(--muted);">Taarifa zimefichwa.</td></tr>`;
+        return;
+      }
+
+      const stuObj = sf !== 'YOTE' ? getStudent(sf) : null;
       const list = db.smsHistory.filter(h => {
         if (tf !== 'YOTE' && (h.type || '') !== tf) return false;
         if (cf !== 'YOTE') {
@@ -2305,7 +2552,7 @@
     }
     function updateDashFeeFilter() { const sel = document.getElementById('dashFeeMonth'); const box = document.getElementById('dashFeeResult'); if (!sel||!box) return; const v = sel.value; if (!v) { box.style.display='none'; return; } if (v === NONE_VALUE) { box.innerHTML = `Taarifa zimefichwa.`; box.style.display='block'; return; } const f = v==='ALL' ? db.fees : db.fees.filter(x=>feeMatchesMonth(x,v)); box.innerHTML = `Ada: <strong>${formatMoney(f.reduce((s,x)=>s+Number(x.amount||0),0))}</strong>`; box.style.display='block'; }
     function updateDashContribFilter() { const sel = document.getElementById('dashContribType'); const box = document.getElementById('dashContribResult'); if (!sel||!box) return; const v = sel.value; if (!v) { box.style.display='none'; return; } if (v === NONE_VALUE) { box.innerHTML = `Taarifa zimefichwa.`; box.style.display='block'; return; } const f = v==='ALL' ? db.contributions : db.contributions.filter(x=>(x.type||'').trim().toLowerCase()===v.toLowerCase()); box.innerHTML = `Michango: <strong>${formatMoney(f.reduce((s,x)=>s+Number(x.amount||0),0))}</strong>`; box.style.display='block'; }
-    function renderAll() { renderDashboard(); renderTeachers(); renderStudents(); renderClasses(); renderResults(); populateReportSelect(); renderFees(); renderFeePrintForm(); renderFeeAnalysis(); renderContributions(); renderAttendance(); renderAttendancePrintSheet(); renderSMSHistory(); }
+    function renderAll() { renderDashboard(); renderTeachers(); renderStudents(); renderClasses(); renderResults(); populateReportSelect(); renderFees(); renderFeePrintForm(); renderFeeAnalysis(); renderContributions(); renderSaturdayWorkspace(); renderSaturdayPrintForm(); renderAttendance(); renderAttendancePrintSheet(); renderSMSHistory(); }
 
     loadFromSupabase(); subscribeRealtime();
   </script>
